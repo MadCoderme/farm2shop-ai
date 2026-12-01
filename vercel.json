@@ -1,10 +1,10 @@
 {
-  "buildCommand": "expo export -p web",
-  "outputDirectory": "dist",
-  "devCommand": "expo",
+  "buildCommand": "npx turbo build && rm -rf deploy && mkdir -p deploy/buyer deploy/farmer && cp -r apps/buyer/dist/* deploy/buyer/ && cp -r apps/farmer/dist/* deploy/farmer/",
+  "outputDirectory": "deploy",
   "cleanUrls": true,
   "framework": null,
   "rewrites": [
-    { "source": "/:path*", "destination": "/" }
+    { "source": "/buyer/:path*", "destination": "/buyer/index.html" },
+    { "source": "/farmer/:path*", "destination": "/farmer/index.html" }
   ]
 }
