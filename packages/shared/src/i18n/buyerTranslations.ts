@@ -298,9 +298,9 @@ export const BUYER_TRANSLATIONS = {
         `এই সপ্তাহে আপনার মোট কেনাকাটা ${spend} টাকা। সময়মতো ডেলিভারি ${onTime} শতাংশ।`,
     },
     store: {
-      title: 'Your store',
+      title: 'আপনার দোকান',
       subtitle: 'আপনার দোকান ও পছন্দসমূহ',
-      language: 'Language / ভাষা',
+      language: 'ভাষা / Language',
       readAloud: 'নির্দেশনা পড়ে শোনাও',
       viewMode: 'দেখার ধরন',
       simple: 'সহজ',

@@ -38,6 +38,13 @@ export const TRANSLATIONS = {
       help: 'Help',
     },
 
+    voiceBar: {
+      title: 'Tap to Speak',
+      subtitle: 'I can help with any task',
+      listeningTitle: 'Stop Listening',
+      listeningSub: 'Tap again to turn off mic',
+    },
+
     home: {
       aiTag: 'KRISHI VOICE ASSISTANT',
       listeningTag: 'LISTENING NOW',
@@ -187,6 +194,62 @@ export const TRANSLATIONS = {
       openA11y: 'Open AI Agent assistant',
       closeA11y: 'Close AI Agent panel',
     },
+
+    handover: {
+      tabLabel: 'Handover',
+      title: 'Hand Over Goods',
+      subtitle: 'Order #1024 • Tracking live',
+      driverTitle: 'Rashed has arrived',
+      driverSub: 'Match produce and weight',
+      crateInfo: 'Tomato • 5 Crates',
+      totalWeight: 'Total 50 kg',
+      lotCode: 'Lot: FS-1024-01',
+      qrNote: 'Code holds farm details',
+      sampleQr: 'Sample QR',
+      check1: 'Weight and produce photo saved',
+      check2: 'Driver tagged all 5 crates',
+      confirmBtn: 'All Good, Handed Over',
+      confirmedBtn: 'Handover Completed',
+      warnNote: 'Do not tap before handing over goods',
+      speech: 'Driver Rashed has arrived. Match 5 crates of 50 kg tomato and tap All Good.',
+      doneSpeech: 'Goods handed over successfully. Payment is on the way.',
+    },
+
+    fairness: {
+      title: 'My Money',
+      subtitle: 'Your account in simple words',
+      receivedLabel: 'Received for this order',
+      receivedAmount: '৳1,920',
+      creditedNote: 'Credited to bKash • Today, 2:00 PM',
+      calcRow: '50 kg × ৳40',
+      calcVal: '৳2,000',
+      damagedRow: 'Damaged goods • 2 kg',
+      damagedVal: '-৳80',
+      ratingRow: 'Store rating',
+      ratingVal: '4 / 5',
+      deductTitle: 'Why was ৳80 deducted?',
+      deductBody:
+        '2 kg soft tomatoes were found at the store. Payment for that produce was deducted.',
+      deductLink: 'Listen or view damage photo',
+      disputeBtn: 'Deduction unfair? Report',
+      speech:
+        'You received 1,920 taka in bKash. Out of 2,000 taka, 80 taka was deducted for 2 kg soft tomatoes.',
+    },
+
+    voiceSupport: {
+      listeningTitle: 'I am listening...',
+      idleTitle: 'Voice & Human Support',
+      subtitle: 'Your FasalSathi',
+      speakPrompt: 'Speak, I am listening',
+      youSaidLabel: 'You said',
+      youSaidQuote: '"Why is my money less?"',
+      replyLabel: 'FasalSathi',
+      replyText:
+        '৳80 was deducted for 2 kg tomatoes. Do you want to file a dispute about this deduction?',
+      disputeCta: 'Yes, File Dispute',
+      humanCta: 'Talk to a Human',
+      disputeDone: 'Dispute logged. Support officer will call you within 15 minutes.',
+    },
   },
 
   bn: {
@@ -200,10 +263,17 @@ export const TRANSLATIONS = {
     readScreenA11y: 'স্ক্রিনের তথ্য শুনুন',
 
     nav: {
-      home: 'হোম',
+      home: 'বাড়ি',
       orders: 'অর্ডার',
-      money: 'হিসাব',
-      help: 'সহায়তা',
+      money: 'টাকা',
+      help: 'সাহায্য',
+    },
+
+    voiceBar: {
+      title: 'চাপ দিয়ে কথা বলুন',
+      subtitle: 'যেকোনো কাজে আমি সাহায্য করব',
+      listeningTitle: 'কথা শেষ করুন',
+      listeningSub: 'আবার চাপ দিলে মাইক বন্ধ হবে',
     },
 
     home: {
@@ -354,6 +424,62 @@ export const TRANSLATIONS = {
       action3: '3. এআই-এর সাথে কথা বলুন',
       openA11y: 'এআই এজেন্ট খুলুন',
       closeA11y: 'এআই এজেন্ট বন্ধ করুন',
+    },
+
+    handover: {
+      tabLabel: 'বুঝিয়ে দিন',
+      title: 'পণ্য বুঝিয়ে দিন',
+      subtitle: 'অর্ডার #1024 • ট্র্যাকিং চালু',
+      driverTitle: 'রাশেদ এসে গেছেন',
+      driverSub: 'পণ্য ও ওজন মিলিয়ে নিন',
+      crateInfo: 'টমেটো • 5 ক্রেট',
+      totalWeight: 'মোট 50 কেজি',
+      lotCode: 'লট: FS-1024-01',
+      qrNote: 'কোডে খামারের পরিচয় থাকবে',
+      sampleQr: 'নমুনা কিউআর',
+      check1: 'ওজন ও পণ্যের ছবি রাখা হয়েছে',
+      check2: 'চালক 5টি ক্রেটে কোড লাগিয়েছেন',
+      confirmBtn: 'সব ঠিক, পণ্য দিলাম',
+      confirmedBtn: 'পণ্য বুঝিয়ে দেওয়া হয়েছে',
+      warnNote: 'পণ্য না দিয়ে এই বাটনে চাপ দেবেন না',
+      speech: 'চালক রাশেদ এসে গেছেন। 5 ক্রেটে মোট 50 কেজি টমেটো মিলিয়ে পণ্য দিন।',
+      doneSpeech: 'পণ্য বুঝিয়ে দেওয়া সম্পন্ন হয়েছে। কিছুক্ষণের মধ্যে টাকা চলে আসবে।',
+    },
+
+    fairness: {
+      title: 'আমার টাকা',
+      subtitle: 'আপনার হিসাব, সহজ ভাষায়',
+      receivedLabel: 'এই অর্ডারে পেয়েছেন',
+      receivedAmount: '৳1,920',
+      creditedNote: 'বিকাশে জমা হয়েছে • আজ, দুপুর 2টা',
+      calcRow: '50 কেজি × ৳40',
+      calcVal: '৳2,000',
+      damagedRow: 'ক্ষতিগ্রস্ত পণ্য • 2 কেজি',
+      damagedVal: '-৳80',
+      ratingRow: 'দোকানের রেটিং',
+      ratingVal: '4 / 5',
+      deductTitle: '80 টাকা কেন কাটা হলো?',
+      deductBody:
+        'দোকানে 2 কেজি নরম টমেটো পাওয়া গেছে। এই পণ্যের টাকা কাটা হয়েছে।',
+      deductLink: 'শুনুন বা ক্ষতির ছবি দেখুন',
+      disputeBtn: 'কাটতি ঠিক নয়? অভিযোগ করুন',
+      speech:
+        'এই অর্ডারে আপনি 1,920 টাকা বিকাশে পেয়েছেন। 2,000 টাকার মধ্যে 2 কেজি নরম টমেটোর জন্য 80 টাকা কাটা হয়েছে।',
+    },
+
+    voiceSupport: {
+      listeningTitle: 'আমি শুনছি...',
+      idleTitle: 'ভয়েস ও সরাসরি সহায়তা',
+      subtitle: 'আপনার ফসলসাথী',
+      speakPrompt: 'বলুন, আমি শুনছি',
+      youSaidLabel: 'আপনি বলেছেন',
+      youSaidQuote: '"আমার টাকা কম কেন?"',
+      replyLabel: 'ফসলসাথী',
+      replyText:
+        '2 কেজি টমেটোর জন্য 80 টাকা কাটা হয়েছে। আপনি কি এই কাটতি নিয়ে অভিযোগ করতে চান?',
+      disputeCta: 'হ্যাঁ, অভিযোগ করব',
+      humanCta: 'মানুষের সাথে কথা বলুন',
+      disputeDone: 'অভিযোগ জমা হয়েছে। 15 মিনিটের মধ্যে আমাদের কর্মী কল করবেন।',
     },
   },
 } as const;

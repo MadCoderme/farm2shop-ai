@@ -243,7 +243,7 @@ const styles = StyleSheet.create({
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 12,
-    paddingBottom: 92,
+    paddingBottom: 24,
     gap: 18,
   },
   topRow: {
@@ -304,7 +304,7 @@ const styles = StyleSheet.create({
     ...heroShadow,
   },
   heroCardListening: {
-    backgroundColor: '#1C3112',
+    backgroundColor: '#153A28',
   },
   micRingOuter: {
     width: 102,
@@ -317,13 +317,13 @@ const styles = StyleSheet.create({
     width: 98,
     height: 98,
     borderRadius: 49,
-    backgroundColor: 'rgba(245, 245, 220, 0.16)',
+    backgroundColor: 'rgba(230, 239, 228, 0.16)',
     borderWidth: 1.5,
-    borderColor: 'rgba(245, 245, 220, 0.4)',
+    borderColor: 'rgba(230, 239, 228, 0.4)',
   },
   micPulseRingActive: {
-    backgroundColor: 'rgba(245, 245, 220, 0.3)',
-    borderColor: 'rgba(245, 245, 220, 0.78)',
+    backgroundColor: 'rgba(230, 239, 228, 0.3)',
+    borderColor: 'rgba(230, 239, 228, 0.78)',
   },
   micCircle: {
     width: 76,
@@ -336,7 +336,7 @@ const styles = StyleSheet.create({
     borderColor: COLORS.primaryBorder,
   },
   micCircleActive: {
-    backgroundColor: '#E6E6C3',
+    backgroundColor: '#D5E5D2',
   },
   micTitle: {
     color: COLORS.white,

@@ -3,8 +3,6 @@ import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-nativ
 import * as Speech from 'expo-speech';
 import {
   COLORS,
-  FloatingAiButton,
-  formatNumber,
   INITIAL_ORDERS,
   Language,
   Order,
@@ -26,15 +24,12 @@ export default function App() {
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
   const [listening, setListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [voiceStep, setVoiceStep] = useState(0);
-  const [caption, setCaption] = useState<string>(TRANSLATIONS.bn.home.defaultCaption);
+  const [caption, setCaption] = useState<string>(TRANSLATIONS.bn.voiceSupport.replyText);
 
   const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const t = TRANSLATIONS[lang];
-  const income = WEEKLY_INCOME;
-  const expense = WEEKLY_EXPENSE;
-  const profit = income - expense;
+  const profit = WEEKLY_INCOME - WEEKLY_EXPENSE;
   const pendingCount = orders.filter((o) => o.status === 'pending').length;
 
   useEffect(() => {
@@ -76,7 +71,7 @@ export default function App() {
     if (nextLang === lang) return;
     stopSpeech();
     setLang(nextLang);
-    setCaption(TRANSLATIONS[nextLang].home.defaultCaption);
+    setCaption(TRANSLATIONS[nextLang].voiceSupport.replyText);
   };
 
   const updateOrder = (id: string, status: OrderStatus) => {
@@ -90,42 +85,24 @@ export default function App() {
     }
   };
 
-  const handleVoiceDemo = () => {
-    if (listening) return;
+  const handleVoicePress = () => {
+    if (listening) {
+      if (voiceTimerRef.current) {
+        clearTimeout(voiceTimerRef.current);
+      }
+      setListening(false);
+      stopSpeech();
+      return;
+    }
+
     stopSpeech();
     setListening(true);
-    setCaption(t.home.listeningCaption);
+    setScreen('help');
 
     voiceTimerRef.current = setTimeout(() => {
       setListening(false);
-      if (voiceStep === 0) {
-        setScreen('orders');
-        speak(t.voice.step0);
-      } else if (voiceStep === 1) {
-        updateOrder('1', 'accepted');
-        speak(t.voice.step1);
-      } else {
-        setScreen('money');
-        speak(
-          t.voice.step2(
-            formatNumber(income),
-            formatNumber(expense),
-            formatNumber(profit)
-          )
-        );
-      }
-      setVoiceStep((prev) => (prev + 1) % 3);
-    }, 1300);
-  };
-
-  const handleQuickVoiceAction = (action: 'orders' | 'money') => {
-    if (action === 'orders') {
-      setScreen('orders');
-      speak(t.voice.pendingWaiting(pendingCount));
-    } else {
-      setScreen('money');
-      speak(t.voice.profitNow(formatNumber(profit)));
-    }
+      speak(t.voiceSupport.replyText);
+    }, 1100);
   };
 
   return (
@@ -140,9 +117,9 @@ export default function App() {
             profit={profit}
             listening={listening}
             isSpeaking={isSpeaking}
-            caption={caption}
+            caption={t.home.defaultCaption}
             onChangeLang={handleChangeLang}
-            onVoicePress={handleVoiceDemo}
+            onVoicePress={handleVoicePress}
             onSpeakText={(text) => handleToggleSpeak(text)}
             onNavigate={setScreen}
             onSpeakGuide={() => handleToggleSpeak(t.home.guideSpeech)}
@@ -164,44 +141,38 @@ export default function App() {
         {screen === 'money' && (
           <MoneyScreen
             lang={lang}
-            income={income}
-            expense={expense}
-            profit={profit}
             isSpeaking={isSpeaking}
             onChangeLang={handleChangeLang}
             onBack={() => setScreen('home')}
             onSpeak={handleToggleSpeak}
+            onDisputePress={() => {
+              setScreen('help');
+              speak(t.voiceSupport.replyText);
+            }}
           />
         )}
 
         {screen === 'help' && (
           <HelpScreen
             lang={lang}
+            listening={listening}
             isSpeaking={isSpeaking}
+            caption={caption}
             onChangeLang={handleChangeLang}
             onBack={() => setScreen('home')}
             onSpeak={handleToggleSpeak}
+            onVoicePress={handleVoicePress}
           />
         )}
-
-        <FloatingAiButton
-          lang={lang}
-          role="farmer"
-          listening={listening}
-          isSpeaking={isSpeaking}
-          caption={caption}
-          onAction1={() => handleQuickVoiceAction('orders')}
-          onAction2={() => handleQuickVoiceAction('money')}
-          onAction3={handleVoiceDemo}
-          onOpenGreet={(greeting) => speak(greeting)}
-        />
       </View>
 
       <BottomNav
         activeScreen={screen}
         lang={lang}
         pendingCount={pendingCount}
+        listening={listening}
         onNavigate={setScreen}
+        onVoicePress={handleVoicePress}
       />
     </SafeAreaView>
   );

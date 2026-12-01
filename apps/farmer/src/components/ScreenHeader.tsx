@@ -5,6 +5,7 @@ import { COLORS, Language, LanguageToggle, TRANSLATIONS } from '@krishi/shared';
 
 type ScreenHeaderProps = {
   title: string;
+  subtitle?: string;
   lang: Language;
   isSpeaking: boolean;
   onChangeLang: (lang: Language) => void;
@@ -14,6 +15,7 @@ type ScreenHeaderProps = {
 
 export function ScreenHeader({
   title,
+  subtitle,
   lang,
   isSpeaking,
   onChangeLang,
@@ -33,9 +35,16 @@ export function ScreenHeader({
         <ArrowLeft color={COLORS.text} size={20} strokeWidth={2.2} />
       </TouchableOpacity>
 
-      <Text style={styles.title} numberOfLines={1}>
-        {title}
-      </Text>
+      <View style={styles.titleCol}>
+        <Text style={styles.title} numberOfLines={1}>
+          {title}
+        </Text>
+        {subtitle ? (
+          <Text style={styles.subtitle} numberOfLines={1}>
+            {subtitle}
+          </Text>
+        ) : null}
+      </View>
 
       <View style={styles.actionsRow}>
         <LanguageToggle lang={lang} onChangeLang={onChangeLang} />
@@ -47,9 +56,9 @@ export function ScreenHeader({
           onPress={onSpeakPress}
         >
           {isSpeaking ? (
-            <VolumeX color={COLORS.white} size={18} strokeWidth={2.2} />
+            <VolumeX color={COLORS.white} size={17} strokeWidth={2.2} />
           ) : (
-            <Volume2 color={COLORS.primary} size={18} strokeWidth={2.2} />
+            <Volume2 color={COLORS.primary} size={17} strokeWidth={2.2} />
           )}
         </TouchableOpacity>
       </View>
@@ -62,27 +71,35 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: 18,
     paddingTop: 10,
-    paddingBottom: 14,
-    gap: 12,
+    paddingBottom: 12,
+    gap: 10,
   },
   backBtn: {
     width: 40,
     height: 40,
-    borderRadius: 13,
+    borderRadius: 20,
     backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  title: {
+  titleCol: {
     flex: 1,
-    fontSize: 21,
+  },
+  title: {
+    fontSize: 20,
     fontWeight: '800',
     color: COLORS.text,
     letterSpacing: -0.3,
+  },
+  subtitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+    marginTop: 1,
   },
   actionsRow: {
     flexDirection: 'row',
@@ -90,9 +107,9 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   listenBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 38,
+    height: 38,
+    borderRadius: 19,
     backgroundColor: COLORS.primarySoft,
     borderWidth: 1,
     borderColor: COLORS.primaryBorder,

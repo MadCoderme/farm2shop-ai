@@ -1,32 +1,60 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { Headphones, Home, Package, Wallet } from 'lucide-react-native';
+import { Headphones, Home, Mic, Package, Wallet } from 'lucide-react-native';
 import { COLORS, formatNumber, Language, Screen, TRANSLATIONS } from '@krishi/shared';
 
 type BottomNavProps = {
   activeScreen: Screen;
   lang: Language;
   pendingCount: number;
+  listening: boolean;
   onNavigate: (screen: Screen) => void;
+  onVoicePress: () => void;
 };
 
 export function BottomNav({
   activeScreen,
   lang,
   pendingCount,
+  listening,
   onNavigate,
+  onVoicePress,
 }: BottomNavProps) {
-  const t = TRANSLATIONS[lang].nav;
+  const t = TRANSLATIONS[lang];
+  const nav = t.nav;
+  const vb = t.voiceBar;
 
   const navItems: { id: Screen; label: string; icon: typeof Home }[] = [
-    { id: 'home', label: t.home, icon: Home },
-    { id: 'orders', label: t.orders, icon: Package },
-    { id: 'money', label: t.money, icon: Wallet },
-    { id: 'help', label: t.help, icon: Headphones },
+    { id: 'home', label: nav.home, icon: Home },
+    { id: 'orders', label: nav.orders, icon: Package },
+    { id: 'money', label: nav.money, icon: Wallet },
+    { id: 'help', label: nav.help, icon: Headphones },
   ];
 
   return (
-    <View style={styles.wrapper}>
+    <View style={styles.outerWrap}>
+      {/* Persistent Dark-Green Voice Bar matching screenshots 06-08 */}
+      <View style={styles.voiceBarWrap}>
+        <TouchableOpacity
+          activeOpacity={0.86}
+          style={[styles.voiceBar, listening && styles.voiceBarActive]}
+          onPress={onVoicePress}
+        >
+          <View style={styles.micBadge}>
+            <Mic color={COLORS.white} size={20} strokeWidth={2.2} />
+          </View>
+          <View style={styles.voiceTextCol}>
+            <Text style={styles.voiceTitle}>
+              {listening ? vb.listeningTitle : vb.title}
+            </Text>
+            <Text style={styles.voiceSub}>
+              {listening ? vb.listeningSub : vb.subtitle}
+            </Text>
+          </View>
+        </TouchableOpacity>
+      </View>
+
+      {/* 4-Tab Navigation with Soft Sage Active Pill */}
       <View style={styles.bar}>
         {navItems.map((item) => {
           const Icon = item.icon;
@@ -42,21 +70,23 @@ export function BottomNav({
               style={styles.tab}
               onPress={() => onNavigate(item.id)}
             >
-              <View style={[styles.iconPill, isActive && styles.iconPillActive]}>
-                <Icon
-                  color={isActive ? COLORS.primary : COLORS.textMuted}
-                  size={21}
-                  strokeWidth={isActive ? 2.4 : 2}
-                />
-                {showBadge ? (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{formatNumber(pendingCount)}</Text>
-                  </View>
-                ) : null}
+              <View style={[styles.tabPill, isActive && styles.tabPillActive]}>
+                <View style={styles.iconWrap}>
+                  <Icon
+                    color={isActive ? COLORS.primary : COLORS.textMuted}
+                    size={20}
+                    strokeWidth={isActive ? 2.4 : 2}
+                  />
+                  {showBadge ? (
+                    <View style={styles.badge}>
+                      <Text style={styles.badgeText}>{formatNumber(pendingCount)}</Text>
+                    </View>
+                  ) : null}
+                </View>
+                <Text style={[styles.label, isActive && styles.labelActive]}>
+                  {item.label}
+                </Text>
               </View>
-              <Text style={[styles.label, isActive && styles.labelActive]}>
-                {item.label}
-              </Text>
             </TouchableOpacity>
           );
         })}
@@ -66,36 +96,77 @@ export function BottomNav({
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
+  outerWrap: {
     backgroundColor: COLORS.surface,
     borderTopWidth: 1,
     borderTopColor: COLORS.border,
     paddingBottom: Platform.OS === 'ios' ? 18 : 8,
-    paddingTop: 8,
-    paddingHorizontal: 12,
+  },
+  voiceBarWrap: {
+    paddingHorizontal: 16,
+    paddingTop: 10,
+    paddingBottom: 8,
+    backgroundColor: COLORS.bg,
+  },
+  voiceBar: {
+    backgroundColor: COLORS.primaryDark,
+    borderRadius: 18,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  voiceBarActive: {
+    backgroundColor: COLORS.primaryMid,
+  },
+  micBadge: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  voiceTextCol: {
+    flex: 1,
+  },
+  voiceTitle: {
+    color: COLORS.white,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  voiceSub: {
+    color: '#D5E5D2',
+    fontSize: 12,
+    fontWeight: '500',
+    marginTop: 1,
   },
   bar: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
+    paddingTop: 8,
+    paddingHorizontal: 10,
   },
   tab: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 4,
-    paddingVertical: 4,
   },
-  iconPill: {
-    width: 52,
-    height: 32,
-    borderRadius: 16,
+  tabPill: {
     alignItems: 'center',
     justifyContent: 'center',
-    position: 'relative',
+    gap: 3,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+    borderRadius: 16,
+    minWidth: 68,
   },
-  iconPillActive: {
+  tabPillActive: {
     backgroundColor: COLORS.primarySoft,
+  },
+  iconWrap: {
+    position: 'relative',
   },
   label: {
     fontSize: 12,
@@ -108,12 +179,12 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -2,
-    right: 6,
-    minWidth: 18,
-    height: 18,
+    top: -4,
+    right: -10,
+    minWidth: 16,
+    height: 16,
     paddingHorizontal: 4,
-    borderRadius: 9,
+    borderRadius: 8,
     backgroundColor: COLORS.danger,
     alignItems: 'center',
     justifyContent: 'center',
@@ -122,7 +193,7 @@ const styles = StyleSheet.create({
   },
   badgeText: {
     color: COLORS.white,
-    fontSize: 10,
+    fontSize: 9,
     fontWeight: '800',
   },
 });

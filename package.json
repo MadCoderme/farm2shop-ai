@@ -12,8 +12,11 @@
     "dev": "turbo run start",
     "farmer": "turbo run start --filter=@krishi/farmer",
     "buyer": "turbo run start --filter=@krishi/buyer",
+    "rider": "turbo run start --filter=@krishi/rider",
     "farmer:web": "npm run web --workspace=@krishi/farmer",
     "buyer:web": "npm run web --workspace=@krishi/buyer",
+    "rider:web": "npm run web --workspace=@krishi/rider",
+    "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck"
   },

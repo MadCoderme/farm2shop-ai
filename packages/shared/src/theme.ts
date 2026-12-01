@@ -1,20 +1,24 @@
 import { Platform, ViewStyle } from 'react-native';
 
 export const COLORS = {
-  bg: '#FAF9F0',
+  bg: '#F6F7F2',
   surface: '#FFFFFF',
-  surfaceMuted: '#EFEFD3',
+  surfaceMuted: '#EDF2EB',
   surfaceWarm: '#FBFBF2',
-  border: '#E2E2C5',
-  borderStrong: '#CBCBA8',
+  border: '#DCE5D9',
+  borderStrong: '#C4D2C0',
 
-  primary: '#253F19',
-  primaryMid: '#365C24',
-  primaryBright: '#4B7B32',
-  primaryDark: '#253F19',
-  primarySoft: '#F5F5DC',
-  primaryTint: '#F9F9EC',
-  primaryBorder: '#DFDFBD',
+  primary: '#1D4C35',
+  primaryMid: '#296346',
+  primaryBright: '#3B7A57',
+  primaryDark: '#1D4C35',
+  primarySoft: '#E6EFE4',
+  primaryTint: '#EEF5EC',
+  primaryBorder: '#C7DAC3',
+
+  peachBg: '#FCECE5',
+  peachBorder: '#F5CFC0',
+  peachText: '#B43C18',
 
   blue: '#1D4ED8',
   blueSoft: '#EFF6FF',
@@ -69,6 +73,27 @@ export const BUYER_COLORS = {
   text: '#08233F',
   textSecondary: '#364A63',
   textMuted: '#63758D',
+  white: '#FFFFFF',
+} as const;
+
+export const RIDER_COLORS = {
+  bg: '#F4F7F7',
+  surface: '#FFFFFF',
+  surfaceMuted: '#E9F0F0',
+  surfaceTint: '#E0ECEB',
+  border: '#D2E0DF',
+  borderStrong: '#B6CAC8',
+
+  teal: '#133C3B',
+  tealMid: '#1F5654',
+  tealSoft: '#E0ECEB',
+
+  amberBg: '#FEF3C7',
+  amberText: '#92400E',
+
+  text: '#102423',
+  textSecondary: '#3B5453',
+  textMuted: '#647C7B',
   white: '#FFFFFF',
 } as const;
 

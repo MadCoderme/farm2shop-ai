@@ -7,127 +7,127 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Bot, PhoneCall } from 'lucide-react-native';
+import { Check, Headphones, Mic, Volume2 } from 'lucide-react-native';
 import {
   cardShadow,
   COLORS,
   Language,
   SUPPORT_PHONE,
-  SUPPORT_PHONE_DISPLAY,
   TRANSLATIONS,
 } from '@krishi/shared';
 import { ScreenHeader } from '../components/ScreenHeader';
 
 type HelpScreenProps = {
   lang: Language;
+  listening: boolean;
   isSpeaking: boolean;
+  caption: string;
   onChangeLang: (lang: Language) => void;
   onBack: () => void;
   onSpeak: (text: string) => void;
+  onVoicePress: () => void;
 };
 
 export function HelpScreen({
   lang,
+  listening,
   isSpeaking,
+  caption,
   onChangeLang,
   onBack,
   onSpeak,
+  onVoicePress,
 }: HelpScreenProps) {
-  const t = TRANSLATIONS[lang].help;
-  const [customAiMessage, setCustomAiMessage] = useState<string | null>(null);
+  const vs = TRANSLATIONS[lang].voiceSupport;
+  const [disputeSubmitted, setDisputeSubmitted] = useState(false);
 
-  const displayedAiMessage = customAiMessage ?? t.aiDefaultMsg;
-
-  const handleTopicPress = (answer: string) => {
-    setCustomAiMessage(answer);
-    onSpeak(answer);
-  };
-
-  const handleCallSupport = async () => {
-    const url = `tel:${SUPPORT_PHONE}`;
-    try {
-      const supported = await Linking.canOpenURL(url);
-      if (supported) {
-        await Linking.openURL(url);
-      } else {
-        const fallbackMsg = t.callFallback(SUPPORT_PHONE_DISPLAY);
-        setCustomAiMessage(fallbackMsg);
-        onSpeak(fallbackMsg);
-      }
-    } catch {
-      const fallbackMsg = t.callFallback(SUPPORT_PHONE_DISPLAY);
-      setCustomAiMessage(fallbackMsg);
-      onSpeak(fallbackMsg);
-    }
-  };
+  const displayedReply = disputeSubmitted
+    ? vs.disputeDone
+    : caption || vs.replyText;
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title={t.title}
+        title={listening ? vs.listeningTitle : vs.idleTitle}
+        subtitle={vs.subtitle}
         lang={lang}
         isSpeaking={isSpeaking}
-        onChangeLang={(nextLang) => {
-          setCustomAiMessage(null);
-          onChangeLang(nextLang);
-        }}
+        onChangeLang={onChangeLang}
         onBack={onBack}
-        onSpeakPress={() => onSpeak(t.screenSpeech)}
+        onSpeakPress={() => onSpeak(displayedReply)}
       />
 
       <ScrollView
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.iconBox}>
-              <Bot color={COLORS.primary} size={24} strokeWidth={2.2} />
+        {/* Center Microphone + Sound Wave Bars matching Screenshot 08 */}
+        <TouchableOpacity
+          activeOpacity={0.86}
+          style={styles.micSection}
+          onPress={onVoicePress}
+        >
+          <View style={styles.waveRow}>
+            <View style={styles.barsGroup}>
+              <View style={[styles.bar, { height: 14 }]} />
+              <View style={[styles.bar, { height: 24 }]} />
+              <View style={[styles.bar, { height: 18 }]} />
             </View>
-            <View style={styles.cardTitleCol}>
-              <Text style={styles.cardTitle}>{t.aiTitle}</Text>
-              <Text style={styles.cardSub}>{t.aiSub}</Text>
+
+            <View style={styles.micOuterRing}>
+              <View style={styles.micCircle}>
+                <Mic color={COLORS.white} size={30} strokeWidth={2.2} />
+              </View>
+            </View>
+
+            <View style={styles.barsGroup}>
+              <View style={[styles.bar, { height: 18 }]} />
+              <View style={[styles.bar, { height: 24 }]} />
+              <View style={[styles.bar, { height: 14 }]} />
             </View>
           </View>
 
-          <View style={styles.responseBox}>
-            <Text style={styles.responseText}>{displayedAiMessage}</Text>
-          </View>
+          <Text style={styles.speakPrompt}>{vs.speakPrompt}</Text>
+        </TouchableOpacity>
 
-          <View style={styles.topicWrap}>
-            {t.topics.map((topic) => (
-              <TouchableOpacity
-                key={topic.num}
-                activeOpacity={0.78}
-                style={styles.topicChip}
-                onPress={() => handleTopicPress(topic.answer)}
-              >
-                <Text style={styles.topicChipText}>{topic.label}</Text>
-              </TouchableOpacity>
-            ))}
-          </View>
+        {/* You Said Card */}
+        <View style={styles.youSaidCard}>
+          <Text style={styles.youSaidLabel}>{vs.youSaidLabel}</Text>
+          <Text style={styles.youSaidQuote}>{vs.youSaidQuote}</Text>
         </View>
 
-        <View style={styles.card}>
-          <View style={styles.cardHeader}>
-            <View style={styles.iconBox}>
-              <PhoneCall color={COLORS.primary} size={22} strokeWidth={2.2} />
-            </View>
-            <View style={styles.cardTitleCol}>
-              <Text style={styles.cardTitle}>{t.humanTitle}</Text>
-              <Text style={styles.cardSub}>{SUPPORT_PHONE_DISPLAY}</Text>
-            </View>
+        {/* FasalSathi Reply Card in Soft Sage */}
+        <View style={styles.replyCard}>
+          <View style={styles.replyHeader}>
+            <Text style={styles.replyLabel}>{vs.replyLabel}</Text>
+            <TouchableOpacity onPress={() => onSpeak(displayedReply)}>
+              <Volume2 color={COLORS.primaryDark} size={18} strokeWidth={2.2} />
+            </TouchableOpacity>
           </View>
-
-          <TouchableOpacity
-            activeOpacity={0.84}
-            style={styles.callBtn}
-            onPress={handleCallSupport}
-          >
-            <PhoneCall color={COLORS.white} size={18} strokeWidth={2.3} />
-            <Text style={styles.callBtnText}>{t.callNow}</Text>
-          </TouchableOpacity>
+          <Text style={styles.replyText}>{displayedReply}</Text>
         </View>
+
+        {/* Dispute & Human Support Actions */}
+        <TouchableOpacity
+          activeOpacity={0.86}
+          style={styles.primaryBtn}
+          onPress={() => {
+            setDisputeSubmitted(true);
+            onSpeak(vs.disputeDone);
+          }}
+        >
+          <Check color={COLORS.white} size={18} strokeWidth={2.5} />
+          <Text style={styles.primaryBtnText}>{vs.disputeCta}</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          activeOpacity={0.84}
+          style={styles.humanBtn}
+          onPress={() => Linking.openURL(`tel:${SUPPORT_PHONE}`)}
+        >
+          <Headphones color={COLORS.primaryDark} size={18} strokeWidth={2.2} />
+          <Text style={styles.humanBtnText}>{vs.humanCta}</Text>
+        </TouchableOpacity>
       </ScrollView>
     </View>
   );
@@ -136,87 +136,122 @@ export function HelpScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: {
-    paddingHorizontal: 20,
-    paddingBottom: 92,
+    paddingHorizontal: 18,
+    paddingBottom: 22,
+    gap: 14,
+  },
+  micSection: {
+    alignItems: 'center',
+    paddingVertical: 12,
+    gap: 12,
+  },
+  waveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: 18,
   },
-  card: {
+  barsGroup: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+  },
+  bar: {
+    width: 4,
+    borderRadius: 2,
+    backgroundColor: COLORS.primaryDark,
+  },
+  micOuterRing: {
+    width: 88,
+    height: 88,
+    borderRadius: 44,
+    backgroundColor: COLORS.primarySoft,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  micCircle: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    backgroundColor: COLORS.primaryDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  speakPrompt: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.primaryDark,
+  },
+  youSaidCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 20,
-    gap: 16,
+    borderRadius: 18,
+    padding: 16,
+    gap: 4,
     borderWidth: 1,
     borderColor: COLORS.border,
     ...cardShadow,
   },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
+  youSaidLabel: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textMuted,
   },
-  iconBox: {
-    width: 48,
-    height: 48,
-    borderRadius: 15,
-    backgroundColor: COLORS.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cardTitleCol: {
-    flex: 1,
-  },
-  cardTitle: {
-    fontSize: 18,
+  youSaidQuote: {
+    fontSize: 16,
     fontWeight: '800',
     color: COLORS.text,
   },
-  cardSub: {
-    fontSize: 13,
-    fontWeight: '600',
-    color: COLORS.textMuted,
-    marginTop: 2,
-  },
-  responseBox: {
-    backgroundColor: COLORS.surfaceWarm,
-    borderRadius: 16,
-    padding: 14,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  responseText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.text,
-    lineHeight: 21,
-  },
-  topicWrap: {
-    gap: 8,
-  },
-  topicChip: {
-    paddingHorizontal: 14,
-    paddingVertical: 11,
-    borderRadius: 14,
+  replyCard: {
     backgroundColor: COLORS.primarySoft,
+    borderRadius: 20,
+    padding: 16,
+    gap: 8,
     borderWidth: 1,
     borderColor: COLORS.primaryBorder,
   },
-  topicChipText: {
-    fontSize: 14,
-    fontWeight: '700',
+  replyHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  replyLabel: {
+    fontSize: 13,
+    fontWeight: '800',
     color: COLORS.primaryDark,
   },
-  callBtn: {
-    backgroundColor: COLORS.primaryMid,
-    height: 52,
+  replyText: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: COLORS.text,
+    lineHeight: 22,
+  },
+  primaryBtn: {
+    backgroundColor: COLORS.primaryDark,
+    height: 50,
     borderRadius: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 9,
+    gap: 8,
   },
-  callBtnText: {
+  primaryBtnText: {
     color: COLORS.white,
-    fontSize: 16,
+    fontSize: 15,
+    fontWeight: '800',
+  },
+  humanBtn: {
+    backgroundColor: COLORS.surface,
+    height: 50,
+    borderRadius: 15,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  humanBtnText: {
+    color: COLORS.primaryDark,
+    fontSize: 15,
     fontWeight: '800',
   },
 });

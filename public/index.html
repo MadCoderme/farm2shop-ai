@@ -140,6 +140,7 @@
   <div class="controls">
     <button id="btn-buyer" class="active" onclick="switchApp('buyer')">Buyer App</button>
     <button id="btn-farmer" onclick="switchApp('farmer')">Farmer App</button>
+    <button id="btn-rider" onclick="switchApp('rider')">Rider App</button>
   </div>
 
   <div class="phone-frame">
@@ -170,20 +171,28 @@
     // Define exact brand colors for each app here
     const APP_THEMES = {
       buyer: {
-        bgTop: '#065f46',      // Rich emerald top glow
-        bgBottom: '#022c22',   // Deep forest bottom
-        accent: '#10b981',     // Active pill color
-        accentGlow: 'rgba(16, 185, 129, 0.45)',
-        statusBg: '#ffffff',   // Match Buyer app top header color
-        statusText: '#0f172a'  // Dark icons/time for light header
+        bgTop: '#0d3157',
+        bgBottom: '#041426',
+        accent: '#08233F',
+        accentGlow: 'rgba(223, 233, 251, 0.35)',
+        statusBg: '#F5F6FA',
+        statusText: '#08233F'
       },
       farmer: {
-        bgTop: '#92400e',      // Warm harvest amber glow
-        bgBottom: '#291509',   // Deep earthy brown
-        accent: '#f59e0b',     // Active pill color
-        accentGlow: 'rgba(245, 158, 11, 0.45)',
-        statusBg: '#ffffff',   // Match Farmer app top header color
-        statusText: '#0f172a'
+        bgTop: '#1D4C35',
+        bgBottom: '#0c2418',
+        accent: '#296346',
+        accentGlow: 'rgba(230, 239, 228, 0.35)',
+        statusBg: '#F6F7F2',
+        statusText: '#15241B'
+      },
+      rider: {
+        bgTop: '#133C3B',
+        bgBottom: '#081f1e',
+        accent: '#1F5654',
+        accentGlow: 'rgba(224, 236, 235, 0.35)',
+        statusBg: '#F4F7F7',
+        statusText: '#102423'
       }
     };
 
@@ -204,6 +213,7 @@
       frame.src = '/' + app;
       document.getElementById('btn-buyer').classList.toggle('active', app === 'buyer');
       document.getElementById('btn-farmer').classList.toggle('active', app === 'farmer');
+      document.getElementById('btn-rider').classList.toggle('active', app === 'rider');
     }
 
     // Optional: Auto-detect top header background color from the loaded Expo app

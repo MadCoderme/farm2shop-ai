@@ -3,7 +3,9 @@ import { Image, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'rea
 import {
   Check,
   CheckCircle2,
+  QrCode,
   RotateCcw,
+  Truck,
   Volume2,
   X,
   XCircle,
@@ -32,7 +34,7 @@ type OrdersScreenProps = {
   onUpdateOrder: (id: string, status: OrderStatus) => void;
 };
 
-type FilterTab = 'all' | 'pending' | 'handled';
+type FilterTab = 'handover' | 'all' | 'pending';
 
 export function OrdersScreen({
   lang,
@@ -43,25 +45,33 @@ export function OrdersScreen({
   onSpeak,
   onUpdateOrder,
 }: OrdersScreenProps) {
-  const [filter, setFilter] = useState<FilterTab>('all');
-  const t = TRANSLATIONS[lang].orders;
+  const [filter, setFilter] = useState<FilterTab>('handover');
+  const [handoverDone, setHandoverDone] = useState(false);
 
+  const t = TRANSLATIONS[lang].orders;
+  const hT = TRANSLATIONS[lang].handover;
   const pendingCount = orders.filter((o) => o.status === 'pending').length;
-  const handledCount = orders.length - pendingCount;
 
   const filteredOrders = orders.filter((order) => {
     if (filter === 'pending') return order.status === 'pending';
-    if (filter === 'handled') return order.status !== 'pending';
     return true;
   });
 
-  const summarySpeech =
-    pendingCount > 0 ? t.summaryPending(pendingCount) : t.summaryDone;
+  const isHandover = filter === 'handover';
+
+  const headerTitle = isHandover ? hT.title : t.title;
+  const headerSub = isHandover ? hT.subtitle : undefined;
+  const summarySpeech = isHandover
+    ? hT.speech
+    : pendingCount > 0
+      ? t.summaryPending(pendingCount)
+      : t.summaryDone;
 
   return (
     <View style={styles.screen}>
       <ScreenHeader
-        title={t.title}
+        title={headerTitle}
+        subtitle={headerSub}
         lang={lang}
         isSpeaking={isSpeaking}
         onChangeLang={onChangeLang}
@@ -69,13 +79,14 @@ export function OrdersScreen({
         onSpeakPress={() => onSpeak(summarySpeech)}
       />
 
+      {/* Filter & Handover Tabs */}
       <View style={styles.filterWrap}>
         <View style={styles.filterBar}>
           {(
             [
+              { id: 'handover', label: hT.tabLabel },
               { id: 'all', label: t.tabAll(orders.length) },
               { id: 'pending', label: t.tabPending(pendingCount) },
-              { id: 'handled', label: t.tabHandled(handledCount) },
             ] as const
           ).map((tab) => {
             const active = filter === tab.id;
@@ -99,7 +110,70 @@ export function OrdersScreen({
         contentContainerStyle={styles.listPad}
         showsVerticalScrollIndicator={false}
       >
-        {filteredOrders.length === 0 ? (
+        {/* 06 • Tracked Handover matching Screenshot */}
+        {isHandover ? (
+          <View style={styles.handoverOuterCard}>
+            {/* Soft Sage Driver Arrived Banner */}
+            <View style={styles.driverBanner}>
+              <View style={styles.driverAvatar}>
+                <Truck color={COLORS.primary} size={22} strokeWidth={2.2} />
+              </View>
+              <View style={styles.driverInfo}>
+                <Text style={styles.driverTitle}>{hT.driverTitle}</Text>
+                <Text style={styles.driverSub}>{hT.driverSub}</Text>
+              </View>
+            </View>
+
+            {/* QR & Crate Summary Card */}
+            <View style={styles.qrCard}>
+              <View style={styles.qrLeftCol}>
+                <View style={styles.qrBox}>
+                  <QrCode color={COLORS.text} size={66} strokeWidth={1.8} />
+                </View>
+                <Text style={styles.qrCaption}>{hT.sampleQr}</Text>
+              </View>
+
+              <View style={styles.qrRightCol}>
+                <Text style={styles.qrCrateTitle}>{hT.crateInfo}</Text>
+                <Text style={styles.qrWeight}>{hT.totalWeight}</Text>
+                <Text style={styles.qrLot}>{hT.lotCode}</Text>
+                <Text style={styles.qrNote}>{hT.qrNote}</Text>
+              </View>
+            </View>
+
+            {/* Verification Checks */}
+            <View style={styles.checkCard}>
+              <View style={styles.checkRow}>
+                <Check color={COLORS.primary} size={17} strokeWidth={2.4} />
+                <Text style={styles.checkText}>{hT.check1}</Text>
+              </View>
+              <View style={styles.checkRow}>
+                <Check color={COLORS.primary} size={17} strokeWidth={2.4} />
+                <Text style={styles.checkText}>{hT.check2}</Text>
+              </View>
+            </View>
+
+            {/* Handover CTA Button */}
+            <TouchableOpacity
+              activeOpacity={0.86}
+              style={[
+                styles.handoverBtn,
+                handoverDone && styles.handoverBtnDone,
+              ]}
+              onPress={() => {
+                setHandoverDone(true);
+                onSpeak(hT.doneSpeech);
+              }}
+            >
+              <Check color={COLORS.white} size={19} strokeWidth={2.5} />
+              <Text style={styles.handoverBtnText}>
+                {handoverDone ? hT.confirmedBtn : hT.confirmBtn}
+              </Text>
+            </TouchableOpacity>
+
+            <Text style={styles.warnNote}>{hT.warnNote}</Text>
+          </View>
+        ) : filteredOrders.length === 0 ? (
           <View style={styles.emptyCard}>
             <CheckCircle2 color={COLORS.primary} size={38} strokeWidth={1.8} />
             <Text style={styles.emptyTitle}>
@@ -193,11 +267,17 @@ export function OrdersScreen({
                   </View>
                 ) : (
                   <View style={styles.handledRow}>
-                    <View
+                    <TouchableOpacity
+                      activeOpacity={0.8}
                       style={[
                         styles.statusBanner,
                         isAccepted ? styles.statusAccepted : styles.statusRejected,
                       ]}
+                      onPress={() => {
+                        if (isAccepted) {
+                          setFilter('handover');
+                        }
+                      }}
                     >
                       {isAccepted ? (
                         <CheckCircle2 color={COLORS.primary} size={17} strokeWidth={2.3} />
@@ -212,7 +292,7 @@ export function OrdersScreen({
                       >
                         {isAccepted ? t.confirmedAt(localized.time) : t.skipped}
                       </Text>
-                    </View>
+                    </TouchableOpacity>
 
                     <TouchableOpacity
                       activeOpacity={0.75}
@@ -236,8 +316,8 @@ export function OrdersScreen({
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   filterWrap: {
-    paddingHorizontal: 20,
-    marginBottom: 16,
+    paddingHorizontal: 18,
+    marginBottom: 14,
   },
   filterBar: {
     flexDirection: 'row',
@@ -265,10 +345,139 @@ const styles = StyleSheet.create({
     color: COLORS.text,
   },
   listPad: {
-    paddingHorizontal: 20,
-    paddingBottom: 92,
-    gap: 16,
+    paddingHorizontal: 18,
+    paddingBottom: 22,
+    gap: 14,
   },
+
+  handoverOuterCard: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 24,
+    padding: 14,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    ...cardShadow,
+  },
+  driverBanner: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.primarySoft,
+    borderRadius: 16,
+    padding: 12,
+  },
+  driverAvatar: {
+    width: 44,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  driverInfo: { flex: 1 },
+  driverTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  driverSub: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+    marginTop: 1,
+  },
+  qrCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: COLORS.bg,
+    borderRadius: 18,
+    padding: 14,
+  },
+  qrLeftCol: {
+    alignItems: 'center',
+    gap: 4,
+  },
+  qrBox: {
+    backgroundColor: COLORS.white,
+    padding: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  qrCaption: {
+    fontSize: 11,
+    fontWeight: '700',
+    color: COLORS.textMuted,
+  },
+  qrRightCol: {
+    flex: 1,
+    gap: 3,
+  },
+  qrCrateTitle: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  qrWeight: {
+    fontSize: 18,
+    fontWeight: '900',
+    color: COLORS.primary,
+  },
+  qrLot: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: COLORS.textSecondary,
+    marginTop: 2,
+  },
+  qrNote: {
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+  },
+  checkCard: {
+    backgroundColor: COLORS.bg,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    gap: 10,
+  },
+  checkRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 9,
+  },
+  checkText: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: COLORS.text,
+    flex: 1,
+  },
+  handoverBtn: {
+    backgroundColor: COLORS.primaryDark,
+    height: 52,
+    borderRadius: 15,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  handoverBtnDone: {
+    backgroundColor: COLORS.primaryMid,
+  },
+  handoverBtnText: {
+    color: COLORS.white,
+    fontSize: 16,
+    fontWeight: '800',
+  },
+  warnNote: {
+    textAlign: 'center',
+    fontSize: 11,
+    fontWeight: '600',
+    color: COLORS.textMuted,
+  },
+
   emptyCard: {
     backgroundColor: COLORS.surface,
     borderRadius: 24,

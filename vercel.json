@@ -1,10 +1,11 @@
 {
-  "buildCommand": "npx turbo build && rm -rf deploy && mkdir -p deploy/buyer deploy/farmer && cp public/index.html deploy/ && cp -r apps/buyer/dist/* deploy/buyer/ && cp -r apps/farmer/dist/* deploy/farmer/",
+  "buildCommand": "npx turbo build && rm -rf deploy && mkdir -p deploy/buyer deploy/farmer deploy/rider && cp public/index.html deploy/ && cp -r apps/buyer/dist/* deploy/buyer/ && cp -r apps/farmer/dist/* deploy/farmer/ && cp -r apps/rider/dist/* deploy/rider/",
   "outputDirectory": "deploy",
   "cleanUrls": true,
   "framework": null,
   "rewrites": [
     { "source": "/buyer/:path*", "destination": "/buyer/index.html" },
-    { "source": "/farmer/:path*", "destination": "/farmer/index.html" }
+    { "source": "/farmer/:path*", "destination": "/farmer/index.html" },
+    { "source": "/rider/:path*", "destination": "/rider/index.html" }
   ]
 }

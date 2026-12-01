@@ -1,10 +1,42 @@
 import { ImageSourcePropType } from 'react-native';
 
-export type UserRole = 'farmer' | 'buyer';
+export type UserRole = 'farmer' | 'buyer' | 'rider';
 
 export type Screen = 'home' | 'orders' | 'money' | 'help';
 
 export type BuyerTab = 'home' | 'orders' | 'insights' | 'store';
+
+export type RiderTab = 'trips' | 'route' | 'earnings';
+
+export type RiderTripStage =
+  | 'assigned'
+  | 'picked_up'
+  | 'in_transit'
+  | 'delivered';
+
+export type RiderTrip = {
+  id: string;
+  code: string;
+  crop: string;
+  cropBn: string;
+  kg: number;
+  crates: number;
+  fee: number;
+  distanceKm: number;
+  etaMins: number;
+  farmerName: string;
+  farmerNameBn: string;
+  farmerPlace: string;
+  farmerPlaceBn: string;
+  buyerName: string;
+  buyerNameBn: string;
+  buyerPlace: string;
+  buyerPlaceBn: string;
+  pickupTime: string;
+  pickupTimeBn: string;
+  stage: RiderTripStage;
+  productId: ProductId;
+};
 
 export type BuyerOrderFlow =
   | 'list'

@@ -1,0 +1,153 @@
+import React, { useEffect, useState } from 'react';
+import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
+import * as Speech from 'expo-speech';
+import {
+  INITIAL_RIDER_TRIPS,
+  Language,
+  RIDER_COLORS,
+  RIDER_TRANSLATIONS,
+  RiderTab,
+  RiderTrip,
+  RiderTripStage,
+} from '@krishi/shared';
+import { RiderBottomNav } from './src/components/RiderBottomNav';
+import { RiderEarningsScreen } from './src/screens/RiderEarningsScreen';
+import { RiderHomeScreen } from './src/screens/RiderHomeScreen';
+import { RiderTripScreen } from './src/screens/RiderTripScreen';
+
+const NEXT_STAGE: Record<RiderTripStage, RiderTripStage> = {
+  assigned: 'picked_up',
+  picked_up: 'in_transit',
+  in_transit: 'delivered',
+  delivered: 'delivered',
+};
+
+export default function App() {
+  const [lang, setLang] = useState<Language>('bn');
+  const [tab, setTab] = useState<RiderTab>('trips');
+  const [trips, setTrips] = useState<RiderTrip[]>(INITIAL_RIDER_TRIPS);
+  const [selectedTripId, setSelectedTripId] = useState(INITIAL_RIDER_TRIPS[0].id);
+  const [isSpeaking, setIsSpeaking] = useState(false);
+
+  const t = RIDER_TRANSLATIONS[lang];
+  const activeTrip = trips.find((item) => item.id === selectedTripId) ?? trips[0];
+  const pendingCount = trips.filter((item) => item.stage !== 'delivered').length;
+
+  useEffect(() => {
+    return () => {
+      Speech.stop();
+    };
+  }, []);
+
+  const stopSpeech = () => {
+    Speech.stop();
+    setIsSpeaking(false);
+  };
+
+  const speak = (text: string, speechLang: Language = lang) => {
+    Speech.stop();
+    setIsSpeaking(true);
+    Speech.speak(text, {
+      language: speechLang === 'bn' ? 'bn-BD' : 'en-US',
+      rate: 0.92,
+      onDone: () => setIsSpeaking(false),
+      onStopped: () => setIsSpeaking(false),
+      onError: () => setIsSpeaking(false),
+    });
+  };
+
+  const handleToggleSpeak = (text: string) => {
+    if (isSpeaking) {
+      stopSpeech();
+      return;
+    }
+    speak(text);
+  };
+
+  const handleChangeLang = (nextLang: Language) => {
+    if (nextLang === lang) return;
+    stopSpeech();
+    setLang(nextLang);
+  };
+
+  const handleAdvanceStage = (tripId: string) => {
+    const target = trips.find((item) => item.id === tripId);
+    if (!target) return;
+
+    const next = NEXT_STAGE[target.stage];
+    setTrips((prev) =>
+      prev.map((item) => (item.id === tripId ? { ...item, stage: next } : item))
+    );
+
+    if (next === 'picked_up') {
+      speak(t.route.speechPickedUp);
+    } else if (next === 'in_transit') {
+      speak(t.route.speechInTransit);
+    } else {
+      speak(t.route.speechDelivered);
+    }
+  };
+
+  return (
+    <SafeAreaView style={styles.safeArea}>
+      <StatusBar barStyle="dark-content" />
+
+      <View style={styles.content}>
+        {tab === 'trips' && (
+          <RiderHomeScreen
+            lang={lang}
+            trips={trips}
+            isSpeaking={isSpeaking}
+            onChangeLang={handleChangeLang}
+            onSpeak={handleToggleSpeak}
+            onOpenTrip={(tripId) => {
+              setSelectedTripId(tripId);
+              setTab('route');
+            }}
+          />
+        )}
+
+        {tab === 'route' && activeTrip && (
+          <RiderTripScreen
+            lang={lang}
+            trip={activeTrip}
+            isSpeaking={isSpeaking}
+            onChangeLang={handleChangeLang}
+            onBack={() => setTab('trips')}
+            onSpeak={handleToggleSpeak}
+            onAdvanceStage={handleAdvanceStage}
+          />
+        )}
+
+        {tab === 'earnings' && (
+          <RiderEarningsScreen
+            lang={lang}
+            isSpeaking={isSpeaking}
+            onChangeLang={handleChangeLang}
+            onBack={() => setTab('trips')}
+            onSpeak={handleToggleSpeak}
+          />
+        )}
+      </View>
+
+      <RiderBottomNav
+        activeTab={tab}
+        lang={lang}
+        pendingCount={pendingCount}
+        onSelectTab={setTab}
+        onVoiceGuide={() => handleToggleSpeak(t.home.guideSpeech)}
+      />
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  safeArea: {
+    flex: 1,
+    backgroundColor: RIDER_COLORS.bg,
+    paddingTop: Platform.OS === 'android' ? (StatusBar.currentHeight ?? 24) : 0,
+  },
+  content: {
+    flex: 1,
+  },
+});
