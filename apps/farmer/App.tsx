@@ -9,28 +9,48 @@ import {
   OrderStatus,
   Screen,
   TRANSLATIONS,
-  WEEKLY_EXPENSE,
-  WEEKLY_INCOME,
 } from '@krishi/shared';
 import { BottomNav } from './src/components/BottomNav';
+import {
+  FARMER_COPY,
+  FarmerView,
+  formatFarmerNumber,
+  ListedHarvest,
+  OrdersSubTab,
+} from './src/farmerContent';
+import { AddHarvestScreen } from './src/screens/AddHarvestScreen';
 import { HelpScreen } from './src/screens/HelpScreen';
 import { HomeScreen } from './src/screens/HomeScreen';
 import { MoneyScreen } from './src/screens/MoneyScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
+import { VoiceRegistrationScreen } from './src/screens/VoiceRegistrationScreen';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('bn');
-  const [screen, setScreen] = useState<Screen>('home');
+  const [view, setView] = useState<FarmerView>('home');
+  const [ordersTab, setOrdersTab] = useState<OrdersSubTab>('new');
+
+  const [customFarmerName, setCustomFarmerName] = useState<string | null>(null);
+  const [listedHarvests, setListedHarvests] = useState<ListedHarvest[]>([]);
+
   const [orders, setOrders] = useState<Order[]>(INITIAL_ORDERS);
+  const [featuredOrderStatus, setFeaturedOrderStatus] =
+    useState<OrderStatus>('pending');
+  const [orderPrepared, setOrderPrepared] = useState(false);
+  const [handoverDone, setHandoverDone] = useState(false);
+
   const [listening, setListening] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
-  const [caption, setCaption] = useState<string>(TRANSLATIONS.bn.voiceSupport.replyText);
+  const [caption, setCaption] = useState<string>(FARMER_COPY.bn.help.replyText);
 
   const voiceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const t = TRANSLATIONS[lang];
-  const profit = WEEKLY_INCOME - WEEKLY_EXPENSE;
-  const pendingCount = orders.filter((o) => o.status === 'pending').length;
+  const fCopy = FARMER_COPY[lang];
+  const farmerName = customFarmerName ?? fCopy.home.defaultFarmerName;
+  const pendingCount =
+    orders.filter((o) => o.status === 'pending').length +
+    (featuredOrderStatus === 'pending' ? 1 : 0);
 
   useEffect(() => {
     return () => {
@@ -71,7 +91,50 @@ export default function App() {
     if (nextLang === lang) return;
     stopSpeech();
     setLang(nextLang);
-    setCaption(TRANSLATIONS[nextLang].voiceSupport.replyText);
+    setCaption(FARMER_COPY[nextLang].help.replyText);
+  };
+
+  const handleNavigateTab = (tab: Screen) => {
+    setView(tab);
+  };
+
+  const handleOpenOrders = (tab: OrdersSubTab) => {
+    setOrdersTab(tab);
+    setView('orders');
+  };
+
+  const handleConfirmHarvest = (harvest: ListedHarvest) => {
+    setListedHarvests((prev) => [harvest, ...prev]);
+    const kgStr = formatFarmerNumber(harvest.kg, lang);
+    const cropStr = lang === 'bn' ? harvest.cropBn : harvest.crop;
+    speak(fCopy.addHarvest.confirmedSpeech(kgStr, cropStr));
+    setView('home');
+  };
+
+  const handleAcceptFeatured = () => {
+    setFeaturedOrderStatus('accepted');
+    speak(fCopy.newOrder.acceptedSpeech);
+    setOrdersTab('prepare');
+  };
+
+  const handleDeclineFeatured = () => {
+    setFeaturedOrderStatus('rejected');
+    speak(fCopy.newOrder.declinedSpeech);
+  };
+
+  const handleUndoFeatured = () => {
+    setFeaturedOrderStatus('pending');
+  };
+
+  const handleMarkPrepared = () => {
+    setOrderPrepared(true);
+    speak(fCopy.prepare.readySpeech);
+    setOrdersTab('handover');
+  };
+
+  const handleCompleteHandover = () => {
+    setHandoverDone(true);
+    speak(fCopy.handover.doneSpeech);
   };
 
   const updateOrder = (id: string, status: OrderStatus) => {
@@ -97,83 +160,126 @@ export default function App() {
 
     stopSpeech();
     setListening(true);
-    setScreen('help');
+    setView('help');
 
     voiceTimerRef.current = setTimeout(() => {
       setListening(false);
-      speak(t.voiceSupport.replyText);
+      speak(fCopy.help.replyText);
     }, 1100);
   };
+
+  const activeNavScreen: Screen =
+    view === 'add_harvest' || view === 'register' ? 'home' : view;
 
   return (
     <SafeAreaView style={styles.safeArea}>
       <StatusBar barStyle="dark-content" />
 
       <View style={styles.content}>
-        {screen === 'home' && (
+        {view === 'register' && (
+          <VoiceRegistrationScreen
+            lang={lang}
+            initialName={farmerName}
+            onChangeLang={handleChangeLang}
+            onSpeak={handleToggleSpeak}
+            onComplete={(name) => {
+              setCustomFarmerName(name);
+              setView('home');
+            }}
+            onSkip={() => setView('home')}
+          />
+        )}
+
+        {view === 'home' && (
           <HomeScreen
             lang={lang}
+            farmerName={farmerName}
             orders={orders}
-            profit={profit}
-            listening={listening}
-            isSpeaking={isSpeaking}
-            caption={t.home.defaultCaption}
+            featuredOrderStatus={featuredOrderStatus}
+            orderPrepared={orderPrepared}
+            handoverDone={handoverDone}
+            listedHarvests={listedHarvests}
             onChangeLang={handleChangeLang}
-            onVoicePress={handleVoicePress}
-            onSpeakText={(text) => handleToggleSpeak(text)}
-            onNavigate={setScreen}
-            onSpeakGuide={() => handleToggleSpeak(t.home.guideSpeech)}
+            onSpeakText={handleToggleSpeak}
+            onOpenRegister={() => setView('register')}
+            onOpenAddHarvest={() => setView('add_harvest')}
+            onOpenOrders={handleOpenOrders}
+            onNavigate={handleNavigateTab}
           />
         )}
 
-        {screen === 'orders' && (
+        {view === 'add_harvest' && (
+          <AddHarvestScreen
+            lang={lang}
+            isSpeaking={isSpeaking}
+            onChangeLang={handleChangeLang}
+            onBack={() => setView('home')}
+            onSpeak={handleToggleSpeak}
+            onConfirmHarvest={handleConfirmHarvest}
+          />
+        )}
+
+        {view === 'orders' && (
           <OrdersScreen
             lang={lang}
+            activeTab={ordersTab}
             orders={orders}
+            featuredOrderStatus={featuredOrderStatus}
+            orderPrepared={orderPrepared}
+            handoverDone={handoverDone}
             isSpeaking={isSpeaking}
+            onChangeTab={setOrdersTab}
             onChangeLang={handleChangeLang}
-            onBack={() => setScreen('home')}
+            onBack={() => setView('home')}
             onSpeak={handleToggleSpeak}
+            onAcceptFeatured={handleAcceptFeatured}
+            onDeclineFeatured={handleDeclineFeatured}
+            onUndoFeatured={handleUndoFeatured}
+            onMarkPrepared={handleMarkPrepared}
+            onCompleteHandover={handleCompleteHandover}
             onUpdateOrder={updateOrder}
+            onGoToMoney={() => setView('money')}
           />
         )}
 
-        {screen === 'money' && (
+        {view === 'money' && (
           <MoneyScreen
             lang={lang}
             isSpeaking={isSpeaking}
             onChangeLang={handleChangeLang}
-            onBack={() => setScreen('home')}
+            onBack={() => setView('home')}
             onSpeak={handleToggleSpeak}
             onDisputePress={() => {
-              setScreen('help');
-              speak(t.voiceSupport.replyText);
+              setView('help');
+              speak(fCopy.help.replyText);
             }}
           />
         )}
 
-        {screen === 'help' && (
+        {view === 'help' && (
           <HelpScreen
             lang={lang}
             listening={listening}
             isSpeaking={isSpeaking}
             caption={caption}
             onChangeLang={handleChangeLang}
-            onBack={() => setScreen('home')}
+            onBack={() => setView('home')}
             onSpeak={handleToggleSpeak}
             onVoicePress={handleVoicePress}
           />
         )}
       </View>
 
-      <BottomNav
-        activeScreen={screen}
-        lang={lang}
-        pendingCount={pendingCount}
-        listening={listening}
-        onNavigate={setScreen}
-        onVoicePress={handleVoicePress}
-      />
+      {view !== 'register' ? (
+        <BottomNav
+          activeScreen={activeNavScreen}
+          lang={lang}
+          pendingCount={pendingCount}
+          listening={listening}
+          onNavigate={handleNavigateTab}
+          onVoicePress={handleVoicePress}
+        />
+      ) : null}
     </SafeAreaView>
   );
 }

@@ -1,5 +1,7 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
+  Animated,
+  Easing,
   Linking,
   ScrollView,
   StyleSheet,
@@ -16,6 +18,7 @@ import {
   TRANSLATIONS,
 } from '@krishi/shared';
 import { ScreenHeader } from '../components/ScreenHeader';
+import { FARMER_COPY } from '../farmerContent';
 
 type HelpScreenProps = {
   lang: Language;
@@ -38,12 +41,50 @@ export function HelpScreen({
   onSpeak,
   onVoicePress,
 }: HelpScreenProps) {
-  const vs = TRANSLATIONS[lang].voiceSupport;
-  const [disputeSubmitted, setDisputeSubmitted] = useState(false);
+  const vs = FARMER_COPY[lang].help;
+  const faqTopics = TRANSLATIONS[lang].help.topics;
 
-  const displayedReply = disputeSubmitted
-    ? vs.disputeDone
-    : caption || vs.replyText;
+  const [disputeSubmitted, setDisputeSubmitted] = useState(false);
+  const [selectedTopicNum, setSelectedTopicNum] = useState<number | null>(null);
+  const [pulseAnim] = useState(() => new Animated.Value(1));
+
+  useEffect(() => {
+    if (!listening) {
+      pulseAnim.setValue(1);
+      return;
+    }
+
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulseAnim, {
+          toValue: 1.15,
+          duration: 500,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+        Animated.timing(pulseAnim, {
+          toValue: 1,
+          duration: 500,
+          easing: Easing.inOut(Easing.ease),
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [listening, pulseAnim]);
+
+  const activeTopic =
+    selectedTopicNum !== null
+      ? faqTopics.find((t) => t.num === selectedTopicNum)
+      : undefined;
+
+  const displayedQuote = activeTopic ? activeTopic.label : vs.youSaidQuote;
+  const displayedReply = activeTopic
+    ? activeTopic.answer
+    : disputeSubmitted
+      ? vs.disputeDone
+      : caption || vs.replyText;
 
   return (
     <View style={styles.screen}>
@@ -69,31 +110,45 @@ export function HelpScreen({
         >
           <View style={styles.waveRow}>
             <View style={styles.barsGroup}>
-              <View style={[styles.bar, { height: 14 }]} />
-              <View style={[styles.bar, { height: 24 }]} />
-              <View style={[styles.bar, { height: 18 }]} />
+              <View style={[styles.bar, { height: listening ? 20 : 14 }]} />
+              <View style={[styles.bar, { height: listening ? 32 : 24 }]} />
+              <View style={[styles.bar, { height: listening ? 24 : 18 }]} />
             </View>
 
-            <View style={styles.micOuterRing}>
-              <View style={styles.micCircle}>
+            <View style={styles.micRingWrap}>
+              <Animated.View
+                style={[
+                  styles.micOuterRing,
+                  listening && styles.micOuterRingActive,
+                  { transform: [{ scale: pulseAnim }] },
+                ]}
+              />
+              <View
+                style={[
+                  styles.micCircle,
+                  listening && styles.micCircleListening,
+                ]}
+              >
                 <Mic color={COLORS.white} size={30} strokeWidth={2.2} />
               </View>
             </View>
 
             <View style={styles.barsGroup}>
-              <View style={[styles.bar, { height: 18 }]} />
-              <View style={[styles.bar, { height: 24 }]} />
-              <View style={[styles.bar, { height: 14 }]} />
+              <View style={[styles.bar, { height: listening ? 24 : 18 }]} />
+              <View style={[styles.bar, { height: listening ? 32 : 24 }]} />
+              <View style={[styles.bar, { height: listening ? 20 : 14 }]} />
             </View>
           </View>
 
-          <Text style={styles.speakPrompt}>{vs.speakPrompt}</Text>
+          <Text style={styles.speakPrompt}>
+            {listening ? vs.listeningPrompt : vs.speakPrompt}
+          </Text>
         </TouchableOpacity>
 
         {/* You Said Card */}
         <View style={styles.youSaidCard}>
           <Text style={styles.youSaidLabel}>{vs.youSaidLabel}</Text>
-          <Text style={styles.youSaidQuote}>{vs.youSaidQuote}</Text>
+          <Text style={styles.youSaidQuote}>{displayedQuote}</Text>
         </View>
 
         {/* FasalSathi Reply Card in Soft Sage */}
@@ -110,14 +165,20 @@ export function HelpScreen({
         {/* Dispute & Human Support Actions */}
         <TouchableOpacity
           activeOpacity={0.86}
-          style={styles.primaryBtn}
+          style={[
+            styles.primaryBtn,
+            disputeSubmitted && styles.primaryBtnDone,
+          ]}
           onPress={() => {
+            setSelectedTopicNum(null);
             setDisputeSubmitted(true);
             onSpeak(vs.disputeDone);
           }}
         >
           <Check color={COLORS.white} size={18} strokeWidth={2.5} />
-          <Text style={styles.primaryBtnText}>{vs.disputeCta}</Text>
+          <Text style={styles.primaryBtnText}>
+            {disputeSubmitted ? vs.disputeDoneCta : vs.disputeCta}
+          </Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -128,6 +189,42 @@ export function HelpScreen({
           <Headphones color={COLORS.primaryDark} size={18} strokeWidth={2.2} />
           <Text style={styles.humanBtnText}>{vs.humanCta}</Text>
         </TouchableOpacity>
+
+        {/* Quick FAQ Topics preserved from previous design */}
+        <View style={styles.faqSection}>
+          <Text style={styles.faqTitle}>{vs.faqTitle}</Text>
+          <View style={styles.faqList}>
+            {faqTopics.map((topic) => {
+              const selected = selectedTopicNum === topic.num;
+              return (
+                <TouchableOpacity
+                  key={topic.num}
+                  activeOpacity={0.82}
+                  style={[styles.faqChip, selected && styles.faqChipSelected]}
+                  onPress={() => {
+                    setDisputeSubmitted(false);
+                    setSelectedTopicNum(topic.num);
+                    onSpeak(topic.answer);
+                  }}
+                >
+                  <Text
+                    style={[
+                      styles.faqChipText,
+                      selected && styles.faqChipTextSelected,
+                    ]}
+                  >
+                    {topic.label}
+                  </Text>
+                  <Volume2
+                    color={selected ? COLORS.white : COLORS.primaryDark}
+                    size={16}
+                    strokeWidth={2.2}
+                  />
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+        </View>
       </ScrollView>
     </View>
   );
@@ -137,12 +234,12 @@ const styles = StyleSheet.create({
   screen: { flex: 1 },
   scrollContent: {
     paddingHorizontal: 18,
-    paddingBottom: 22,
+    paddingBottom: 24,
     gap: 14,
   },
   micSection: {
     alignItems: 'center',
-    paddingVertical: 12,
+    paddingVertical: 10,
     gap: 12,
   },
   waveRow: {
@@ -160,13 +257,21 @@ const styles = StyleSheet.create({
     borderRadius: 2,
     backgroundColor: COLORS.primaryDark,
   },
+  micRingWrap: {
+    width: 92,
+    height: 92,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   micOuterRing: {
+    position: 'absolute',
     width: 88,
     height: 88,
     borderRadius: 44,
     backgroundColor: COLORS.primarySoft,
-    alignItems: 'center',
-    justifyContent: 'center',
+  },
+  micOuterRingActive: {
+    backgroundColor: '#CFE3CB',
   },
   micCircle: {
     width: 66,
@@ -175,6 +280,9 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primaryDark,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  micCircleListening: {
+    backgroundColor: COLORS.primaryMid,
   },
   speakPrompt: {
     fontSize: 16,
@@ -233,6 +341,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
+  primaryBtnDone: {
+    backgroundColor: COLORS.primaryMid,
+  },
   primaryBtnText: {
     color: COLORS.white,
     fontSize: 15,
@@ -253,5 +364,41 @@ const styles = StyleSheet.create({
     color: COLORS.primaryDark,
     fontSize: 15,
     fontWeight: '800',
+  },
+  faqSection: {
+    marginTop: 4,
+    gap: 8,
+  },
+  faqTitle: {
+    fontSize: 14,
+    fontWeight: '800',
+    color: COLORS.textSecondary,
+  },
+  faqList: {
+    gap: 8,
+  },
+  faqChip: {
+    backgroundColor: COLORS.surface,
+    borderRadius: 14,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  faqChipSelected: {
+    backgroundColor: COLORS.primaryDark,
+    borderColor: COLORS.primaryDark,
+  },
+  faqChipText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: COLORS.text,
+    flex: 1,
+  },
+  faqChipTextSelected: {
+    color: COLORS.white,
   },
 });
