@@ -1,5 +1,5 @@
 {
-  "buildCommand": "npx turbo build && rm -rf deploy && mkdir -p deploy/buyer deploy/farmer && cp -r apps/buyer/dist/* deploy/buyer/ && cp -r apps/farmer/dist/* deploy/farmer/",
+  "buildCommand": "npx turbo build && rm -rf deploy && mkdir -p deploy/buyer deploy/farmer && cp public/index.html deploy/ && cp -r apps/buyer/dist/* deploy/buyer/ && cp -r apps/farmer/dist/* deploy/farmer/",
   "outputDirectory": "deploy",
   "cleanUrls": true,
   "framework": null,
