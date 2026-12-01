@@ -1,33 +1,34 @@
 import React from 'react';
 import { Platform, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import { Headphones, Home, Package, Wallet } from 'lucide-react-native';
-import { COLORS } from '../theme';
-import { Screen } from '../types';
+import { COLORS, formatNumber, Language, Screen, TRANSLATIONS } from '@krishi/shared';
 
 type BottomNavProps = {
   activeScreen: Screen;
+  lang: Language;
   pendingCount: number;
   onNavigate: (screen: Screen) => void;
 };
 
-type NavItem = {
-  id: Screen;
-  label: string;
-  icon: typeof Home;
-};
+export function BottomNav({
+  activeScreen,
+  lang,
+  pendingCount,
+  onNavigate,
+}: BottomNavProps) {
+  const t = TRANSLATIONS[lang].nav;
 
-const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', icon: Home },
-  { id: 'orders', label: 'Orders', icon: Package },
-  { id: 'money', label: 'Money', icon: Wallet },
-  { id: 'help', label: 'Help', icon: Headphones },
-];
+  const navItems: { id: Screen; label: string; icon: typeof Home }[] = [
+    { id: 'home', label: t.home, icon: Home },
+    { id: 'orders', label: t.orders, icon: Package },
+    { id: 'money', label: t.money, icon: Wallet },
+    { id: 'help', label: t.help, icon: Headphones },
+  ];
 
-export function BottomNav({ activeScreen, pendingCount, onNavigate }: BottomNavProps) {
   return (
     <View style={styles.wrapper}>
       <View style={styles.bar}>
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const Icon = item.icon;
           const isActive = activeScreen === item.id;
           const showBadge = item.id === 'orders' && pendingCount > 0;
@@ -49,11 +50,13 @@ export function BottomNav({ activeScreen, pendingCount, onNavigate }: BottomNavP
                 />
                 {showBadge ? (
                   <View style={styles.badge}>
-                    <Text style={styles.badgeText}>{pendingCount}</Text>
+                    <Text style={styles.badgeText}>{formatNumber(pendingCount)}</Text>
                   </View>
                 ) : null}
               </View>
-              <Text style={[styles.label, isActive && styles.labelActive]}>{item.label}</Text>
+              <Text style={[styles.label, isActive && styles.labelActive]}>
+                {item.label}
+              </Text>
             </TouchableOpacity>
           );
         })}
