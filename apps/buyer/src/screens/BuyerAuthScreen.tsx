@@ -9,12 +9,23 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ArrowRight, CheckCircle2, MapPin, Phone, ShieldCheck, Store, User } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Smartphone,
+  Store,
+  User,
+} from 'lucide-react-native';
 import {
   BUYER_COLORS,
   BUYER_TRANSLATIONS,
   buyerCardShadow,
   Language,
+  useLiveLocation,
 } from '@krishi/shared';
 
 type BuyerAuthScreenProps = {
@@ -23,19 +34,30 @@ type BuyerAuthScreenProps = {
   onAuthenticated: () => void;
 };
 
+const SIM_DEFAULT = {
+  number: '01712345678',
+  displayBn: '+880 ১৭১২-৩৪৫৬৭৮',
+  displayEn: '+880 1712-345678',
+  carrierBn: 'সিম ১ • গ্রামীণফোন',
+  carrierEn: 'SIM 1 • Grameenphone',
+};
+
 const AUTH_COPY = {
   bn: {
     badge: 'দোকান সাইন-ইন ও নিবন্ধন',
     title: 'আপনার দোকান চালু করুন',
     subtitle: 'সরাসরি কৃষকের কাছ থেকে পাইকারি দামে পণ্য কিনতে সাইন ইন করুন।',
+    locationDetecting: 'দোকানের অবস্থান শনাক্ত হচ্ছে...',
+    locationTracking: 'লাইভ জিপিএস ট্র্যাকিং চালু',
     shopLabel: 'দোকানের নাম',
     shopPlaceholder: 'যেমন: সবুজ বাজার স্টোর',
     ownerLabel: 'আপনার নাম',
     ownerPlaceholder: 'যেমন: আরিফ হোসেন',
     phoneLabel: 'মোবাইল নম্বর',
+    simBadge: 'বর্তমান সিম (ডিফল্ট)',
+    useOtherNumber: 'অন্য নম্বর ব্যবহার করুন',
+    useCurrentSim: 'বর্তমান সিম ব্যবহার করুন',
     phonePlaceholder: '017XXXXXXXX',
-    areaLabel: 'বাজার / এলাকা',
-    areaPlaceholder: 'যেমন: বগুড়া সদর',
     sendOtp: 'ভেরিফিকেশন কোড পাঠান',
     demoBypass: 'ডেমো দোকান দিয়ে দেখুন',
     otpTitle: 'মোবাইল যাচাই করুন',
@@ -52,14 +74,17 @@ const AUTH_COPY = {
     badge: 'Store Sign In & Onboarding',
     title: 'Set up your store',
     subtitle: 'Sign in to source fresh produce directly from farmers at wholesale rates.',
+    locationDetecting: 'Detecting store location...',
+    locationTracking: 'Live GPS tracking active',
     shopLabel: 'Shop Name',
     shopPlaceholder: 'e.g. Sabuj Bazar Store',
     ownerLabel: 'Owner Name',
     ownerPlaceholder: 'e.g. Arif Hossain',
     phoneLabel: 'Mobile Number',
+    simBadge: 'Current SIM (Default)',
+    useOtherNumber: 'Use another number',
+    useCurrentSim: 'Use current SIM',
     phonePlaceholder: '017XXXXXXXX',
-    areaLabel: 'Market / Area',
-    areaPlaceholder: 'e.g. Bogura Sadar',
     sendOtp: 'Send Verification Code',
     demoBypass: 'Continue with demo store',
     otpTitle: 'Verify your number',
@@ -81,6 +106,7 @@ export function BuyerAuthScreen({
 }: BuyerAuthScreenProps) {
   const b = BUYER_TRANSLATIONS[lang];
   const copy = AUTH_COPY[lang];
+  const location = useLiveLocation('buyer', lang);
 
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [shopName, setShopName] = useState(
@@ -89,13 +115,15 @@ export function BuyerAuthScreen({
   const [ownerName, setOwnerName] = useState(
     lang === 'bn' ? 'আরিফ হোসেন' : 'Arif Hossain'
   );
-  const [phone, setPhone] = useState('01712345678');
-  const [area, setArea] = useState(lang === 'bn' ? 'বগুড়া সদর' : 'Bogura Sadar');
+  const [useSim, setUseSim] = useState(true);
+  const [customPhone, setCustomPhone] = useState('');
   const [otp, setOtp] = useState('1234');
   const [error, setError] = useState<string | null>(null);
 
+  const activePhone = useSim ? SIM_DEFAULT.number : customPhone;
+
   const handleSendOtp = () => {
-    const digits = phone.replace(/\D/g, '');
+    const digits = activePhone.replace(/\D/g, '');
     if (digits.length < 10) {
       setError(copy.errorPhone);
       return;
@@ -119,7 +147,6 @@ export function BuyerAuthScreen({
       style={styles.screen}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {/* Header matching BuyerHeader */}
       <View style={styles.header}>
         <Text style={styles.brandTitle}>{b.brand}</Text>
 
@@ -159,8 +186,20 @@ export function BuyerAuthScreen({
             {step === 'details' ? copy.title : copy.otpTitle}
           </Text>
           <Text style={styles.subtitle}>
-            {step === 'details' ? copy.subtitle : copy.otpSub(`+880 ${phone}`)}
+            {step === 'details' ? copy.subtitle : copy.otpSub(`+880 ${activePhone}`)}
           </Text>
+        </View>
+
+        {/* Auto-detected & Live Tracked Location Banner */}
+        <View style={styles.locationCard}>
+          <View style={[styles.liveDot, location.isTracking && styles.liveDotActive]} />
+          <MapPin color={BUYER_COLORS.navy} size={16} strokeWidth={2.3} />
+          <View style={styles.locationMeta}>
+            <Text style={styles.locationArea} numberOfLines={1}>
+              {location.isDetecting ? copy.locationDetecting : location.areaLabel}
+            </Text>
+            <Text style={styles.locationTrack}>{copy.locationTracking}</Text>
+          </View>
         </View>
 
         {step === 'details' ? (
@@ -194,34 +233,59 @@ export function BuyerAuthScreen({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{copy.phoneLabel}</Text>
-              <View style={styles.inputRow}>
-                <Phone color={BUYER_COLORS.textMuted} size={18} strokeWidth={2} />
-                <Text style={styles.prefix}>+880</Text>
-                <TextInput
-                  style={styles.input}
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  placeholder={copy.phonePlaceholder}
-                  placeholderTextColor={BUYER_COLORS.textMuted}
-                  maxLength={14}
-                />
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>{copy.phoneLabel}</Text>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() => {
+                    setError(null);
+                    setUseSim((prev) => !prev);
+                  }}
+                >
+                  <Text style={styles.switchNumText}>
+                    {useSim ? copy.useOtherNumber : copy.useCurrentSim}
+                  </Text>
+                </TouchableOpacity>
               </View>
-            </View>
 
-            <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{copy.areaLabel}</Text>
-              <View style={styles.inputRow}>
-                <MapPin color={BUYER_COLORS.textMuted} size={18} strokeWidth={2} />
-                <TextInput
-                  style={styles.input}
-                  value={area}
-                  onChangeText={setArea}
-                  placeholder={copy.areaPlaceholder}
-                  placeholderTextColor={BUYER_COLORS.textMuted}
-                />
-              </View>
+              {useSim ? (
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  style={styles.simCard}
+                  onPress={() => setUseSim(true)}
+                >
+                  <View style={styles.simIconWrap}>
+                    <Smartphone color={BUYER_COLORS.navy} size={18} strokeWidth={2.2} />
+                  </View>
+                  <View style={styles.simInfo}>
+                    <Text style={styles.simBadge}>{copy.simBadge}</Text>
+                    <Text style={styles.simNumber}>
+                      {lang === 'bn' ? SIM_DEFAULT.displayBn : SIM_DEFAULT.displayEn}
+                    </Text>
+                    <Text style={styles.simCarrier}>
+                      {lang === 'bn' ? SIM_DEFAULT.carrierBn : SIM_DEFAULT.carrierEn}
+                    </Text>
+                  </View>
+                  <View style={styles.simCheck}>
+                    <Check color={BUYER_COLORS.white} size={14} strokeWidth={2.8} />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.inputRow}>
+                  <Phone color={BUYER_COLORS.textMuted} size={18} strokeWidth={2} />
+                  <Text style={styles.prefix}>+880</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={customPhone}
+                    onChangeText={setCustomPhone}
+                    keyboardType="phone-pad"
+                    placeholder={copy.phonePlaceholder}
+                    placeholderTextColor={BUYER_COLORS.textMuted}
+                    maxLength={14}
+                    autoFocus
+                  />
+                </View>
+              )}
             </View>
 
             {error ? <Text style={styles.errorText}>{error}</Text> : null}
@@ -345,12 +409,12 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 18,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 32,
-    gap: 16,
+    gap: 14,
   },
   hero: {
-    gap: 6,
+    gap: 5,
   },
   badge: {
     alignSelf: 'flex-start',
@@ -369,7 +433,7 @@ const styles = StyleSheet.create({
     color: BUYER_COLORS.navy,
   },
   title: {
-    fontSize: 26,
+    fontSize: 25,
     fontWeight: '800',
     color: BUYER_COLORS.navy,
     letterSpacing: -0.4,
@@ -379,6 +443,40 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: BUYER_COLORS.textMuted,
     lineHeight: 20,
+  },
+  locationCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: BUYER_COLORS.surfaceTint,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderColor: BUYER_COLORS.borderStrong,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#D97706',
+  },
+  liveDotActive: {
+    backgroundColor: '#16A34A',
+  },
+  locationMeta: {
+    flex: 1,
+    gap: 1,
+  },
+  locationArea: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: BUYER_COLORS.navy,
+  },
+  locationTrack: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: BUYER_COLORS.textSecondary,
   },
   formCard: {
     backgroundColor: BUYER_COLORS.surface,
@@ -392,10 +490,66 @@ const styles = StyleSheet.create({
   fieldGroup: {
     gap: 6,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   label: {
     fontSize: 12.5,
     fontWeight: '700',
     color: BUYER_COLORS.textSecondary,
+  },
+  switchNumText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: BUYER_COLORS.navy,
+    textDecorationLine: 'underline',
+  },
+  simCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: BUYER_COLORS.surfaceTint,
+    borderWidth: 1.5,
+    borderColor: BUYER_COLORS.navy,
+    borderRadius: 16,
+    padding: 12,
+  },
+  simIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: BUYER_COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  simInfo: {
+    flex: 1,
+    gap: 1,
+  },
+  simBadge: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: BUYER_COLORS.navyMid,
+  },
+  simNumber: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: BUYER_COLORS.navy,
+  },
+  simCarrier: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: BUYER_COLORS.textSecondary,
+  },
+  simCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: BUYER_COLORS.navy,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   inputRow: {
     flexDirection: 'row',

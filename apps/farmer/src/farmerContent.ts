@@ -94,8 +94,14 @@ export type FarmerCopy = {
     listeningSub: string;
     capturedLabel: string;
     doneBtn: string;
+    locationDetecting: string;
+    locationTracking: string;
+    simBadge: string;
+    simCarrier: string;
+    simNumber: string;
+    useSimBtn: string;
     steps: {
-      id: 'name' | 'village' | 'mobile';
+      id: 'name' | 'mobile';
       pill: string;
       question: string;
       hint: string;
@@ -256,7 +262,7 @@ export type FarmerCopy = {
 export const FARMER_COPY: Record<Language, FarmerCopy> = {
   bn: {
     registration: {
-      brand: 'ফসলসাথী',
+      brand: 'অঙ্কুর',
       title: 'চলুন পরিচিত হই',
       skipBtn: 'এগিয়ে যান',
       privacyNote: 'আপনার কথা শুধু নিবন্ধনের কাজে ব্যবহার হবে।',
@@ -265,6 +271,12 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
       listeningSub: 'থামাতে আবার চাপ দিন',
       capturedLabel: 'সংরক্ষিত তথ্য',
       doneBtn: 'বাড়িতে যান',
+      locationDetecting: 'অবস্থান শনাক্ত হচ্ছে...',
+      locationTracking: 'লাইভ লোকেশন চালু',
+      simBadge: 'বর্তমান মোবাইল সিম',
+      simCarrier: 'সিম ১ • গ্রামীণফোন',
+      simNumber: '০১৭০০-০০০০০০',
+      useSimBtn: 'এই সিম ব্যবহার করুন',
       steps: [
         {
           id: 'name',
@@ -274,27 +286,17 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
           cta: 'চাপ দিয়ে নাম বলুন',
           sampleValue: 'রহিম ভাই',
           speechPrompt: 'আপনার নাম কী? মাইকে চাপ দিয়ে সহজভাবে আপনার নাম বলুন।',
-          capturedSpeech: 'ধন্যবাদ রহিম ভাই। এবার আপনার গ্রামের নাম বলুন।',
-        },
-        {
-          id: 'village',
-          pill: '২ গ্রাম',
-          question: 'আপনার গ্রাম কোথায়?',
-          hint: 'চাপ দিয়ে আপনার গ্রাম ও জেলার নাম বলুন।',
-          cta: 'চাপ দিয়ে গ্রাম বলুন',
-          sampleValue: 'সবুজপুর, বগুড়া',
-          speechPrompt: 'আপনার গ্রাম ও জেলার নাম বলুন।',
-          capturedSpeech: 'সবুজপুর, বগুড়া সংরক্ষণ করা হয়েছে। এবার মোবাইল নম্বর বলুন।',
+          capturedSpeech: 'ধন্যবাদ রহিম ভাই। এবার আপনার মোবাইল সিম নিশ্চিত করুন।',
         },
         {
           id: 'mobile',
-          pill: '৩ মোবাইল',
-          question: 'আপনার মোবাইল নম্বর কী?',
-          hint: 'বিকাশ বা যোগাযোগের জন্য আপনার নম্বরটি মুখে বলুন।',
-          cta: 'চাপ দিয়ে নম্বর বলুন',
+          pill: '২ মোবাইল',
+          question: 'আপনার মোবাইল নম্বর',
+          hint: 'বর্তমান সিমটি স্বয়ংক্রিয়ভাবে পাওয়া গেছে, অথবা চাইলে মুখে বলুন।',
+          cta: 'অথবা মাইকে অন্য নম্বর বলুন',
           sampleValue: '০১৭০০-০০০০০০',
-          speechPrompt: 'আপনার মোবাইল নম্বরটি বলুন।',
-          capturedSpeech: 'নিবন্ধন সম্পন্ন হয়েছে! ফসলসাথীতে স্বাগতম, রহিম ভাই।',
+          speechPrompt: 'আপনার বর্তমান সিম ব্যবহার করুন অথবা অন্য মোবাইল নম্বর বলুন।',
+          capturedSpeech: 'নিবন্ধন সম্পন্ন হয়েছে! অঙ্কুরতে স্বাগতম, রহিম ভাই।',
         },
       ],
     },
@@ -442,12 +444,12 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
     help: {
       listeningTitle: 'আমি শুনছি...',
       idleTitle: 'আমি শুনছি...',
-      subtitle: 'আপনার ফসলসাথী',
+      subtitle: 'আপনার অঙ্কুর',
       speakPrompt: 'বলুন, আমি শুনছি',
       listeningPrompt: 'আপনার কথা শোনা হচ্ছে...',
       youSaidLabel: 'আপনি বলেছেন',
       youSaidQuote: '“আমার টাকা কম কেন?”',
-      replyLabel: 'ফসলসাথী',
+      replyLabel: 'অঙ্কুর',
       replyText:
         '২ কেজি টমেটোর জন্য ৮০ টাকা কাটা হয়েছে। আপনি কি এই কাটতি নিয়ে অভিযোগ করতে চান?',
       disputeCta: 'হ্যাঁ, অভিযোগ করব',
@@ -461,7 +463,7 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
 
   en: {
     registration: {
-      brand: 'FasalSathi',
+      brand: 'Ankur',
       title: "Let's get acquainted",
       skipBtn: 'Skip',
       privacyNote: 'Your voice is only used to complete your registration.',
@@ -470,6 +472,12 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
       listeningSub: 'Tap again to stop',
       capturedLabel: 'Saved',
       doneBtn: 'Go to Home',
+      locationDetecting: 'Detecting location...',
+      locationTracking: 'Live GPS tracking active',
+      simBadge: 'Current Mobile SIM',
+      simCarrier: 'SIM 1 • Grameenphone',
+      simNumber: '01700-000000',
+      useSimBtn: 'Use this SIM',
       steps: [
         {
           id: 'name',
@@ -479,27 +487,17 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
           cta: 'Tap to say your name',
           sampleValue: 'Rahim Bhai',
           speechPrompt: 'What is your name? Tap the mic and speak naturally.',
-          capturedSpeech: 'Thank you, Rahim Bhai. Next, say your village name.',
-        },
-        {
-          id: 'village',
-          pill: '2 Village',
-          question: 'Which village are you from?',
-          hint: 'Tap the mic and say your village and district.',
-          cta: 'Tap to say your village',
-          sampleValue: 'Sobujpur, Bogura',
-          speechPrompt: 'Please say your village and district name.',
-          capturedSpeech: 'Saved Sobujpur, Bogura. Next, say your mobile number.',
+          capturedSpeech: 'Thank you, Rahim Bhai. Next, confirm your mobile SIM.',
         },
         {
           id: 'mobile',
-          pill: '3 Mobile',
-          question: 'What is your mobile number?',
-          hint: 'Say your bKash or contact number aloud.',
-          cta: 'Tap to say your number',
+          pill: '2 Mobile',
+          question: 'Your mobile number',
+          hint: 'Your current SIM is selected by default, or speak another number.',
+          cta: 'Or tap mic to say another number',
           sampleValue: '01700-000000',
-          speechPrompt: 'Please say your mobile number.',
-          capturedSpeech: 'Registration complete! Welcome to FasalSathi, Rahim Bhai.',
+          speechPrompt: 'Confirm your current SIM or say another mobile number.',
+          capturedSpeech: 'Registration complete! Welcome to Ankur, Rahim Bhai.',
         },
       ],
     },
@@ -645,12 +643,12 @@ export const FARMER_COPY: Record<Language, FarmerCopy> = {
     help: {
       listeningTitle: 'I am listening...',
       idleTitle: 'I am listening...',
-      subtitle: 'Your FasalSathi',
+      subtitle: 'Your Ankur',
       speakPrompt: 'Speak, I am listening',
       listeningPrompt: 'Listening to your voice...',
       youSaidLabel: 'You said',
       youSaidQuote: '"Why is my money less?"',
-      replyLabel: 'FasalSathi',
+      replyLabel: 'Ankur',
       replyText:
         '৳80 was deducted for 2 kg tomatoes. Do you want to file a dispute about this deduction?',
       disputeCta: 'Yes, File Dispute',

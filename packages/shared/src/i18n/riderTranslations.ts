@@ -1,6 +1,6 @@
 export const RIDER_TRANSLATIONS = {
   bn: {
-    brand: 'ফসলসাথী চালক',
+    brand: 'অঙ্কুর চালক',
     nav: {
       trips: 'কাজ',
       route: 'রুট',
@@ -25,7 +25,7 @@ export const RIDER_TRANSLATIONS = {
       stageInTransit: 'পথে আছে',
       stageDelivered: 'সম্পন্ন',
       guideSpeech:
-        'ফসলসাথী চালক অ্যাপে স্বাগতম। আজ আপনার 2টি ট্রিপ আছে। প্রথম ট্রিপ রহিম উদ্দিনের খামার থেকে সবুজ বাজারে 200 কেজি টমেটো ও আলু পৌঁছে দেওয়া।',
+        'অঙ্কুর চালক অ্যাপে স্বাগতম। আজ আপনার 2টি ট্রিপ আছে। প্রথম ট্রিপ রহিম উদ্দিনের খামার থেকে সবুজ বাজারে 200 কেজি টমেটো ও আলু পৌঁছে দেওয়া।',
     },
     route: {
       title: 'ট্রিপ ও ডেলিভারি',
@@ -63,7 +63,7 @@ export const RIDER_TRANSLATIONS = {
     },
   },
   en: {
-    brand: 'FasalSathi Rider',
+    brand: 'Ankur Rider',
     nav: {
       trips: 'Trips',
       route: 'Route',
@@ -88,7 +88,7 @@ export const RIDER_TRANSLATIONS = {
       stageInTransit: 'On the way',
       stageDelivered: 'Delivered',
       guideSpeech:
-        'Welcome to FasalSathi Rider. You have 2 trips today. First pickup is 200 kg tomato and potato from Rahim Uddin to Shobuj Bazar.',
+        'Welcome to Ankur Rider. You have 2 trips today. First pickup is 200 kg tomato and potato from Rahim Uddin to Shobuj Bazar.',
     },
     route: {
       title: 'Trip & Handover',

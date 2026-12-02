@@ -151,7 +151,7 @@ export function HelpScreen({
           <Text style={styles.youSaidQuote}>{displayedQuote}</Text>
         </View>
 
-        {/* FasalSathi Reply Card in Soft Sage */}
+        {/* Ankur Reply Card in Soft Sage */}
         <View style={styles.replyCard}>
           <View style={styles.replyHeader}>
             <Text style={styles.replyLabel}>{vs.replyLabel}</Text>

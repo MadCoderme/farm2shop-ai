@@ -1,6 +1,6 @@
 export const BUYER_TRANSLATIONS = {
   en: {
-    brand: 'FasalSathi',
+    brand: 'Ankur',
     buyerTag: 'Buyer',
     nav: {
       home: 'Home',
@@ -20,7 +20,7 @@ export const BUYER_TRANSLATIONS = {
       farmersSummary: '3 farmers • ৳7,300',
       newRequestCta: 'Create New Request',
       guideSpeech:
-        'Welcome to FasalSathi. Today spend is 7,300 taka with 3 active orders.',
+        'Welcome to Ankur. Today spend is 7,300 taka with 3 active orders.',
     },
     orders: {
       title: 'My Orders',
@@ -162,7 +162,7 @@ export const BUYER_TRANSLATIONS = {
     },
   },
   bn: {
-    brand: 'ফসলসাথী',
+    brand: 'অঙ্কুর',
     buyerTag: 'ক্রেতা',
     nav: {
       home: 'হোম',
@@ -182,7 +182,7 @@ export const BUYER_TRANSLATIONS = {
       farmersSummary: '3 কৃষক • ৳7,300',
       newRequestCta: 'নতুন চাহিদা দিন',
       guideSpeech:
-        'ফসলসাথীতে স্বাগতম। আজকের কেনাকাটা 7,300 টাকা এবং 3টি অর্ডার চলমান আছে।',
+        'অঙ্কুরতে স্বাগতম। আজকের কেনাকাটা 7,300 টাকা এবং 3টি অর্ডার চলমান আছে।',
     },
     orders: {
       title: 'আমার অর্ডার',

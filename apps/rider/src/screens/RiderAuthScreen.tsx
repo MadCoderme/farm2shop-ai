@@ -9,12 +9,23 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { ArrowRight, CheckCircle2, Phone, ShieldCheck, Truck, User } from 'lucide-react-native';
+import {
+  ArrowRight,
+  Check,
+  CheckCircle2,
+  MapPin,
+  Phone,
+  ShieldCheck,
+  Smartphone,
+  Truck,
+  User,
+} from 'lucide-react-native';
 import {
   buyerCardShadow,
   Language,
   RIDER_COLORS,
   RIDER_TRANSLATIONS,
+  useLiveLocation,
 } from '@krishi/shared';
 
 type RiderAuthScreenProps = {
@@ -23,14 +34,27 @@ type RiderAuthScreenProps = {
   onAuthenticated: () => void;
 };
 
+const RIDER_SIM_DEFAULT = {
+  number: '01812345678',
+  displayBn: '+880 ১৮১২-৩৪৫৬৭৮',
+  displayEn: '+880 1812-345678',
+  carrierBn: 'সিম ১ • রবি',
+  carrierEn: 'SIM 1 • Robi',
+};
+
 const RIDER_AUTH_COPY = {
   bn: {
     badge: 'চালক সাইন-ইন ও যাচাই',
     title: 'ডেলিভারি শুরু করুন',
-    subtitle: 'আপনার পিকআপ ভ্যান ও মোবাইল নম্বর দিয়ে চালক অ্যাকাউন্টে প্রবেশ করুন।',
+    subtitle: 'আপনার পিকআপ ভ্যান ও মোবাইল সিম দিয়ে চালক অ্যাকাউন্টে প্রবেশ করুন।',
+    locationDetecting: 'চালকের অবস্থান শনাক্ত হচ্ছে...',
+    locationTracking: 'লাইভ রুট ট্র্যাকিং চালু',
     nameLabel: 'চালকের নাম',
     namePlaceholder: 'যেমন: রাশেদ মিয়া',
     phoneLabel: 'মোবাইল নম্বর',
+    simBadge: 'বর্তমান সিম (ডিফল্ট)',
+    useOtherNumber: 'অন্য নম্বর ব্যবহার করুন',
+    useCurrentSim: 'বর্তমান সিম ব্যবহার করুন',
     phonePlaceholder: '018XXXXXXXX',
     vehicleLabel: 'গাড়ি ও নম্বর প্লেট',
     vehiclePlaceholder: 'যেমন: পিকআপ ভ্যান • বগুড়া ট-১২৩৪',
@@ -49,10 +73,15 @@ const RIDER_AUTH_COPY = {
   en: {
     badge: 'Rider Sign In & Verification',
     title: 'Start your deliveries',
-    subtitle: 'Sign in with your mobile number and vehicle details to view assigned trips.',
+    subtitle: 'Sign in with your current SIM and vehicle details to view assigned trips.',
+    locationDetecting: 'Detecting rider location...',
+    locationTracking: 'Live route tracking active',
     nameLabel: 'Rider Name',
     namePlaceholder: 'e.g. Rashed Mia',
     phoneLabel: 'Mobile Number',
+    simBadge: 'Current SIM (Default)',
+    useOtherNumber: 'Use another number',
+    useCurrentSim: 'Use current SIM',
     phonePlaceholder: '018XXXXXXXX',
     vehicleLabel: 'Vehicle & Plate No.',
     vehiclePlaceholder: 'e.g. Pickup Van • Bogura T-1234',
@@ -77,20 +106,24 @@ export function RiderAuthScreen({
 }: RiderAuthScreenProps) {
   const t = RIDER_TRANSLATIONS[lang];
   const copy = RIDER_AUTH_COPY[lang];
+  const location = useLiveLocation('rider', lang);
 
   const [step, setStep] = useState<'details' | 'otp'>('details');
   const [riderName, setRiderName] = useState(
     lang === 'bn' ? 'রাশেদ মিয়া' : 'Rashed Mia'
   );
-  const [phone, setPhone] = useState('01812345678');
+  const [useSim, setUseSim] = useState(true);
+  const [customPhone, setCustomPhone] = useState('');
   const [vehicle, setVehicle] = useState(
     lang === 'bn' ? 'পিকআপ ভ্যান • বগুড়া ট-১২৩৪' : 'Pickup Van • Bogura T-1234'
   );
   const [otp, setOtp] = useState('1234');
   const [error, setError] = useState<string | null>(null);
 
+  const activePhone = useSim ? RIDER_SIM_DEFAULT.number : customPhone;
+
   const handleSendOtp = () => {
-    const digits = phone.replace(/\D/g, '');
+    const digits = activePhone.replace(/\D/g, '');
     if (digits.length < 10) {
       setError(copy.errorPhone);
       return;
@@ -153,8 +186,20 @@ export function RiderAuthScreen({
             {step === 'details' ? copy.title : copy.otpTitle}
           </Text>
           <Text style={styles.subtitle}>
-            {step === 'details' ? copy.subtitle : copy.otpSub(`+880 ${phone}`)}
+            {step === 'details' ? copy.subtitle : copy.otpSub(`+880 ${activePhone}`)}
           </Text>
+        </View>
+
+        {/* Auto-detected & Live Tracked Location Banner */}
+        <View style={styles.locationCard}>
+          <View style={[styles.liveDot, location.isTracking && styles.liveDotActive]} />
+          <MapPin color={RIDER_COLORS.teal} size={16} strokeWidth={2.3} />
+          <View style={styles.locationMeta}>
+            <Text style={styles.locationArea} numberOfLines={1}>
+              {location.isDetecting ? copy.locationDetecting : location.areaLabel}
+            </Text>
+            <Text style={styles.locationTrack}>{copy.locationTracking}</Text>
+          </View>
         </View>
 
         {step === 'details' ? (
@@ -174,20 +219,63 @@ export function RiderAuthScreen({
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{copy.phoneLabel}</Text>
-              <View style={styles.inputRow}>
-                <Phone color={RIDER_COLORS.textMuted} size={18} strokeWidth={2} />
-                <Text style={styles.prefix}>+880</Text>
-                <TextInput
-                  style={styles.input}
-                  value={phone}
-                  onChangeText={setPhone}
-                  keyboardType="phone-pad"
-                  placeholder={copy.phonePlaceholder}
-                  placeholderTextColor={RIDER_COLORS.textMuted}
-                  maxLength={14}
-                />
+              <View style={styles.labelRow}>
+                <Text style={styles.label}>{copy.phoneLabel}</Text>
+                <TouchableOpacity
+                  activeOpacity={0.75}
+                  onPress={() => {
+                    setError(null);
+                    setUseSim((prev) => !prev);
+                  }}
+                >
+                  <Text style={styles.switchNumText}>
+                    {useSim ? copy.useOtherNumber : copy.useCurrentSim}
+                  </Text>
+                </TouchableOpacity>
               </View>
+
+              {useSim ? (
+                <TouchableOpacity
+                  activeOpacity={0.9}
+                  style={styles.simCard}
+                  onPress={() => setUseSim(true)}
+                >
+                  <View style={styles.simIconWrap}>
+                    <Smartphone color={RIDER_COLORS.teal} size={18} strokeWidth={2.2} />
+                  </View>
+                  <View style={styles.simInfo}>
+                    <Text style={styles.simBadge}>{copy.simBadge}</Text>
+                    <Text style={styles.simNumber}>
+                      {lang === 'bn'
+                        ? RIDER_SIM_DEFAULT.displayBn
+                        : RIDER_SIM_DEFAULT.displayEn}
+                    </Text>
+                    <Text style={styles.simCarrier}>
+                      {lang === 'bn'
+                        ? RIDER_SIM_DEFAULT.carrierBn
+                        : RIDER_SIM_DEFAULT.carrierEn}
+                    </Text>
+                  </View>
+                  <View style={styles.simCheck}>
+                    <Check color={RIDER_COLORS.white} size={14} strokeWidth={2.8} />
+                  </View>
+                </TouchableOpacity>
+              ) : (
+                <View style={styles.inputRow}>
+                  <Phone color={RIDER_COLORS.textMuted} size={18} strokeWidth={2} />
+                  <Text style={styles.prefix}>+880</Text>
+                  <TextInput
+                    style={styles.input}
+                    value={customPhone}
+                    onChangeText={setCustomPhone}
+                    keyboardType="phone-pad"
+                    placeholder={copy.phonePlaceholder}
+                    placeholderTextColor={RIDER_COLORS.textMuted}
+                    maxLength={14}
+                    autoFocus
+                  />
+                </View>
+              )}
             </View>
 
             <View style={styles.fieldGroup}>
@@ -325,12 +413,12 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 18,
-    paddingTop: 8,
+    paddingTop: 6,
     paddingBottom: 32,
-    gap: 16,
+    gap: 14,
   },
   hero: {
-    gap: 6,
+    gap: 5,
   },
   badge: {
     alignSelf: 'flex-start',
@@ -349,7 +437,7 @@ const styles = StyleSheet.create({
     color: RIDER_COLORS.teal,
   },
   title: {
-    fontSize: 26,
+    fontSize: 25,
     fontWeight: '800',
     color: RIDER_COLORS.teal,
     letterSpacing: -0.4,
@@ -359,6 +447,40 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: RIDER_COLORS.textMuted,
     lineHeight: 20,
+  },
+  locationCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: RIDER_COLORS.surfaceTint,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
+    borderWidth: 1,
+    borderColor: RIDER_COLORS.borderStrong,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#D97706',
+  },
+  liveDotActive: {
+    backgroundColor: '#16A34A',
+  },
+  locationMeta: {
+    flex: 1,
+    gap: 1,
+  },
+  locationArea: {
+    fontSize: 13.5,
+    fontWeight: '800',
+    color: RIDER_COLORS.teal,
+  },
+  locationTrack: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: RIDER_COLORS.textSecondary,
   },
   formCard: {
     backgroundColor: RIDER_COLORS.surface,
@@ -372,10 +494,66 @@ const styles = StyleSheet.create({
   fieldGroup: {
     gap: 6,
   },
+  labelRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
   label: {
     fontSize: 12.5,
     fontWeight: '700',
     color: RIDER_COLORS.textSecondary,
+  },
+  switchNumText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: RIDER_COLORS.teal,
+    textDecorationLine: 'underline',
+  },
+  simCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: RIDER_COLORS.surfaceTint,
+    borderWidth: 1.5,
+    borderColor: RIDER_COLORS.teal,
+    borderRadius: 16,
+    padding: 12,
+  },
+  simIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: RIDER_COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  simInfo: {
+    flex: 1,
+    gap: 1,
+  },
+  simBadge: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: RIDER_COLORS.tealMid,
+  },
+  simNumber: {
+    fontSize: 15.5,
+    fontWeight: '800',
+    color: RIDER_COLORS.teal,
+  },
+  simCarrier: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: RIDER_COLORS.textSecondary,
+  },
+  simCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: RIDER_COLORS.teal,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   inputRow: {
     flexDirection: 'row',

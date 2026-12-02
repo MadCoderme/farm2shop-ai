@@ -8,9 +8,15 @@ import {
   TouchableOpacity,
   View,
 } from 'react-native';
-import { Check, Mic, Volume2, X } from 'lucide-react-native';
+import { Check, MapPin, Mic, Smartphone, Volume2, X } from 'lucide-react-native';
 import Svg, { Circle, Ellipse, Path, Rect } from 'react-native-svg';
-import { cardShadow, COLORS, Language, LanguageToggle } from '@krishi/shared';
+import {
+  cardShadow,
+  COLORS,
+  Language,
+  LanguageToggle,
+  useLiveLocation,
+} from '@krishi/shared';
 import { FARMER_COPY } from '../farmerContent';
 
 type VoiceRegistrationScreenProps = {
@@ -80,6 +86,7 @@ export function VoiceRegistrationScreen({
   onSkip,
 }: VoiceRegistrationScreenProps) {
   const copy = FARMER_COPY[lang].registration;
+  const location = useLiveLocation('farmer', lang);
   const [stepIndex, setStepIndex] = useState(0);
   const [isListeningStep, setIsListeningStep] = useState(false);
   const [captured, setCaptured] = useState<Record<string, string>>({});
@@ -172,6 +179,17 @@ export function VoiceRegistrationScreen({
         </View>
       </View>
 
+      {/* Live Auto-Detected Location Bar */}
+      <View style={styles.locationPill}>
+        <View style={[styles.liveDot, location.isTracking && styles.liveDotActive]} />
+        <MapPin color={COLORS.primaryDark} size={15} strokeWidth={2.3} />
+        <Text style={styles.locationText} numberOfLines={1}>
+          {location.isDetecting
+            ? copy.locationDetecting
+            : `${location.areaLabel} • ${copy.locationTracking}`}
+        </Text>
+      </View>
+
       {/* Center Circular Farmer Portrait */}
       <View style={styles.centerIllustration}>
         <FarmerPortraitIllustration />
@@ -214,6 +232,39 @@ export function VoiceRegistrationScreen({
         </TouchableOpacity>
 
         <Text style={styles.promptHint}>{currentStep.hint}</Text>
+
+        {currentStep.id === 'mobile' ? (
+          <View style={styles.simBox}>
+            <View style={styles.simCard}>
+              <View style={styles.simIconWrap}>
+                <Smartphone color={COLORS.primaryDark} size={18} strokeWidth={2.2} />
+              </View>
+              <View style={styles.simInfo}>
+                <Text style={styles.simBadgeText}>{copy.simBadge}</Text>
+                <Text style={styles.simNumberText}>{copy.simNumber}</Text>
+                <Text style={styles.simCarrierText}>{copy.simCarrier}</Text>
+              </View>
+              <View style={styles.simCheck}>
+                <Check color={COLORS.white} size={14} strokeWidth={2.8} />
+              </View>
+            </View>
+
+            <TouchableOpacity
+              activeOpacity={0.86}
+              style={styles.useSimBtn}
+              onPress={() => {
+                setCaptured((prev) => ({ ...prev, mobile: copy.simNumber }));
+                onSpeak(currentStep.capturedSpeech);
+                const finalName =
+                  captured.name || copy.steps[0].sampleValue || initialName;
+                onComplete(finalName);
+              }}
+            >
+              <Check color={COLORS.white} size={16} strokeWidth={2.6} />
+              <Text style={styles.useSimBtnText}>{copy.useSimBtn}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : null}
 
         {capturedValue ? (
           <View style={styles.capturedPill}>
@@ -277,6 +328,95 @@ export function VoiceRegistrationScreen({
 }
 
 const styles = StyleSheet.create({
+  locationPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    backgroundColor: COLORS.primarySoft,
+    borderWidth: 1,
+    borderColor: COLORS.primaryBorder,
+    borderRadius: 14,
+    paddingHorizontal: 12,
+    paddingVertical: 9,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: COLORS.amber,
+  },
+  liveDotActive: {
+    backgroundColor: COLORS.primaryBright,
+  },
+  locationText: {
+    flex: 1,
+    fontSize: 12.5,
+    fontWeight: '700',
+    color: COLORS.primaryDark,
+  },
+  simBox: {
+    gap: 10,
+    marginTop: 2,
+  },
+  simCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    backgroundColor: COLORS.primaryTint,
+    borderWidth: 1.5,
+    borderColor: COLORS.primaryDark,
+    borderRadius: 16,
+    padding: 12,
+  },
+  simIconWrap: {
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  simInfo: {
+    flex: 1,
+    gap: 1,
+  },
+  simBadgeText: {
+    fontSize: 11,
+    fontWeight: '800',
+    color: COLORS.primaryMid,
+  },
+  simNumberText: {
+    fontSize: 16,
+    fontWeight: '800',
+    color: COLORS.text,
+  },
+  simCarrierText: {
+    fontSize: 11.5,
+    fontWeight: '600',
+    color: COLORS.textSecondary,
+  },
+  simCheck: {
+    width: 24,
+    height: 24,
+    borderRadius: 12,
+    backgroundColor: COLORS.primaryDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  useSimBtn: {
+    backgroundColor: COLORS.primaryDark,
+    borderRadius: 14,
+    height: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  useSimBtnText: {
+    fontSize: 14.5,
+    fontWeight: '800',
+    color: COLORS.white,
+  },
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 12,

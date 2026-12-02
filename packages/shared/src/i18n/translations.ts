@@ -22,7 +22,7 @@ export function getProductName(product: ProductItem, lang: Language): string {
 
 export const TRANSLATIONS = {
   en: {
-    brandTitle: 'KrishiDirect',
+    brandTitle: 'Ankur',
     brandSub: 'Voice-First Farmer Portal',
     guide: 'Guide',
     listen: 'Listen',
@@ -75,7 +75,7 @@ export const TRANSLATIONS = {
       supportTitle: 'AI & Human Support',
       supportSub: 'Ask voice helpline or call a live agent 24/7',
       guideSpeech:
-        'Welcome to KrishiDirect. Tap the microphone to speak, tap any crop photo to hear its price, or open Orders, Money, or Help.',
+        'Welcome to Ankur. Tap the microphone to speak, tap any crop photo to hear its price, or open Orders, Money, or Help.',
     },
 
     orders: {
@@ -239,11 +239,11 @@ export const TRANSLATIONS = {
     voiceSupport: {
       listeningTitle: 'I am listening...',
       idleTitle: 'Voice & Human Support',
-      subtitle: 'Your FasalSathi',
+      subtitle: 'Your Ankur',
       speakPrompt: 'Speak, I am listening',
       youSaidLabel: 'You said',
       youSaidQuote: '"Why is my money less?"',
-      replyLabel: 'FasalSathi',
+      replyLabel: 'Ankur',
       replyText:
         '৳80 was deducted for 2 kg tomatoes. Do you want to file a dispute about this deduction?',
       disputeCta: 'Yes, File Dispute',
@@ -470,11 +470,11 @@ export const TRANSLATIONS = {
     voiceSupport: {
       listeningTitle: 'আমি শুনছি...',
       idleTitle: 'ভয়েস ও সরাসরি সহায়তা',
-      subtitle: 'আপনার ফসলসাথী',
+      subtitle: 'আপনার অঙ্কুর',
       speakPrompt: 'বলুন, আমি শুনছি',
       youSaidLabel: 'আপনি বলেছেন',
       youSaidQuote: '"আমার টাকা কম কেন?"',
-      replyLabel: 'ফসলসাথী',
+      replyLabel: 'অঙ্কুর',
       replyText:
         '2 কেজি টমেটোর জন্য 80 টাকা কাটা হয়েছে। আপনি কি এই কাটতি নিয়ে অভিযোগ করতে চান?',
       disputeCta: 'হ্যাঁ, অভিযোগ করব',
