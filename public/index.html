@@ -2,73 +2,51 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krishi App Showcase</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>KrishiDirect &amp; FasalSathi</title>
   <style>
     :root {
-      /* Default theme (Buyer) */
-      --bg-top: #064e3b;
-      --bg-bottom: #022c22;
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.45);
-      --status-bg: #ffffff;
-      --status-text: #0f172a;
+      /* Default onboarding backdrop (calm deep botanical green) */
+      --bg-top: #183d2b;
+      --bg-bottom: #081710;
+      --accent: #1D4C35;
+      --accent-glow: rgba(29, 76, 53, 0.35);
+      --status-bg: #F6F7F2;
+      --status-text: #1A2B12;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Bengali", sans-serif;
       background: radial-gradient(circle at top, var(--bg-top), var(--bg-bottom));
       color: #f8fafc;
       min-height: 100vh;
+      min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      padding: 24px;
+      gap: 14px;
+      padding: 20px;
       transition: background 0.6s ease;
-    }
-
-    .controls {
-      display: flex;
-      gap: 8px;
-      background: rgba(0, 0, 0, 0.25);
-      padding: 6px;
-      border-radius: 999px;
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    button {
-      border: none;
-      padding: 10px 24px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      background: transparent;
-      color: rgba(255, 255, 255, 0.75);
-      transition: all 0.25s ease;
-    }
-
-    button.active {
-      background: var(--accent);
-      color: #ffffff;
-      box-shadow: 0 4px 16px var(--accent-glow);
     }
 
     .phone-frame {
       width: 390px;
       height: 844px;
-      max-height: 84vh;
+      max-height: 88vh;
       background: #0a0a0a;
       border-radius: 50px;
       padding: 12px;
       box-shadow:
         0 30px 70px rgba(0, 0, 0, 0.65),
-        0 0 0 2px rgba(255, 255, 255, 0.15);
+        0 0 0 2px rgba(255, 255, 255, 0.14);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -79,7 +57,7 @@
       width: 100%;
       border-radius: 38px;
       overflow: hidden;
-      background: #ffffff;
+      background: #F6F7F2;
       display: flex;
       flex-direction: column;
       position: relative;
@@ -98,7 +76,8 @@
       font-weight: 600;
       user-select: none;
       flex-shrink: 0;
-      transition: background 0.3s ease, color 0.3s ease;
+      z-index: 5;
+      transition: background 0.35s ease, color 0.35s ease;
     }
 
     .dynamic-island {
@@ -110,7 +89,7 @@
       height: 28px;
       background: #000000;
       border-radius: 999px;
-      z-index: 10;
+      z-index: 15;
     }
 
     .status-icons {
@@ -119,57 +98,540 @@
       gap: 6px;
     }
 
+    /* Screen body container for views */
+    .screen-body {
+      flex: 1;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Onboarding / Role Selection View */
+    .onboarding-view {
+      position: absolute;
+      inset: 0;
+      background: #F6F7F2;
+      color: #1A2B12;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 20px 24px;
+      overflow-y: auto;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      z-index: 3;
+    }
+
+    .onboarding-view.hidden {
+      opacity: 0;
+      transform: translateX(-18px);
+      pointer-events: none;
+    }
+
+    .brand-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .brand-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: #1D4C35;
+      color: #FFFFFF;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(29, 76, 53, 0.22);
+    }
+
+    .brand-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1A2B12;
+      letter-spacing: -0.2px;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #5D7052;
+    }
+
+    /* Language Toggle matching shared LanguageToggle.tsx */
+    .lang-toggle {
+      display: flex;
+      background: #EDF2EB;
+      border-radius: 20px;
+      padding: 3px;
+      border: 1px solid #DCE5D9;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0 10px;
+      height: 28px;
+      border-radius: 17px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #3B4F30;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .lang-btn.active {
+      background: #1D4C35;
+      color: #FFFFFF;
+    }
+
+    .hero {
+      margin-bottom: 20px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #E6EFE4;
+      color: #1D4C35;
+      border: 1px solid #C7DAC3;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 25px;
+      font-weight: 800;
+      color: #1A2B12;
+      line-height: 1.22;
+      letter-spacing: -0.4px;
+      margin-bottom: 8px;
+    }
+
+    .hero-sub {
+      font-size: 14px;
+      font-weight: 500;
+      color: #5D7052;
+      line-height: 1.45;
+    }
+
+    .role-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .role-card {
+      width: 100%;
+      text-align: left;
+      background: #FFFFFF;
+      border-radius: 20px;
+      padding: 16px;
+      border: 1.5px solid #DCE5D9;
+      box-shadow: 0 4px 12px rgba(37, 63, 25, 0.06);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+    }
+
+    .role-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(37, 63, 25, 0.1);
+    }
+
+    .role-card:active {
+      transform: scale(0.985);
+    }
+
+    .role-card[data-role="farmer"]:hover { border-color: #296346; }
+    .role-card[data-role="buyer"] { border-color: #D4DEEE; box-shadow: 0 4px 12px rgba(8, 35, 63, 0.06); }
+    .role-card[data-role="buyer"]:hover { border-color: #08233F; box-shadow: 0 8px 20px rgba(8, 35, 63, 0.1); }
+    .role-card[data-role="rider"] { border-color: #D2E0DF; box-shadow: 0 4px 12px rgba(19, 60, 59, 0.06); }
+    .role-card[data-role="rider"]:hover { border-color: #133C3B; box-shadow: 0 8px 20px rgba(19, 60, 59, 0.1); }
+
+    .role-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .role-card[data-role="farmer"] .role-icon { background: #E6EFE4; color: #1D4C35; }
+    .role-card[data-role="buyer"] .role-icon { background: #DFE9FB; color: #08233F; }
+    .role-card[data-role="rider"] .role-icon { background: #E0ECEB; color: #133C3B; }
+
+    .role-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .role-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      flex-wrap: wrap;
+    }
+
+    .role-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #1A2B12;
+    }
+
+    .role-card[data-role="buyer"] .role-title { color: #08233F; }
+    .role-card[data-role="rider"] .role-title { color: #102423; }
+
+    .role-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .role-card[data-role="farmer"] .role-badge { background: #E6EFE4; color: #1D4C35; }
+    .role-card[data-role="buyer"] .role-badge { background: #DFE9FB; color: #08233F; }
+    .role-card[data-role="rider"] .role-badge { background: #E0ECEB; color: #133C3B; }
+
+    .role-desc {
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #5D7052;
+      line-height: 1.4;
+    }
+
+    .role-card[data-role="buyer"] .role-desc { color: #364A63; }
+    .role-card[data-role="rider"] .role-desc { color: #3B5453; }
+
+    .role-arrow {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+
+    .role-card[data-role="farmer"] .role-arrow { background: #EDF2EB; color: #1D4C35; }
+    .role-card[data-role="buyer"] .role-arrow { background: #EAEEF7; color: #08233F; }
+    .role-card[data-role="rider"] .role-arrow { background: #E9F0F0; color: #133C3B; }
+
+    .role-card:hover .role-arrow {
+      transform: translateX(2px);
+    }
+
+    .onboarding-footer {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid #DCE5D9;
+      text-align: center;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #5D7052;
+    }
+
+    /* App Iframe View */
+    .app-view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      background: #ffffff;
+      opacity: 0;
+      transform: translateX(18px);
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+      z-index: 2;
+    }
+
+    .app-view.active {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      z-index: 4;
+    }
+
     iframe {
       flex: 1;
       width: 100%;
+      height: 100%;
       border: none;
       background: #ffffff;
     }
 
-    /* Fullscreen fallback on actual mobile devices */
+    .app-loading {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: var(--status-bg);
+      color: var(--status-text);
+      font-size: 13px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 5;
+    }
+
+    .app-loading.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spinner {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 3px solid rgba(0, 0, 0, 0.1);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Subtle desktop-only helper link below the phone to switch role */
+    .switch-role-bar {
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .switch-role-bar.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .switch-role-btn {
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(0, 0, 0, 0.25);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .switch-role-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+    }
+
+    /* Fullscreen on actual mobile devices */
     @media (max-width: 500px) {
       body { padding: 0; gap: 0; }
-      .controls { position: fixed; bottom: 16px; z-index: 20; }
-      .phone-frame { width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; padding: 0; }
+      .phone-frame {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh;
+        max-height: 100dvh;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
       .screen { border-radius: 0; }
-      .status-bar, .dynamic-island { display: none; }
+      .status-bar, .dynamic-island, .switch-role-bar { display: none; }
+      .onboarding-view { padding: 24px 20px 28px; }
     }
   </style>
 </head>
 <body>
-  <div class="controls">
-    <button id="btn-buyer" class="active" onclick="switchApp('buyer')">Buyer App</button>
-    <button id="btn-farmer" onclick="switchApp('farmer')">Farmer App</button>
-    <button id="btn-rider" onclick="switchApp('rider')">Rider App</button>
-  </div>
-
   <div class="phone-frame">
     <div class="screen">
       <div class="dynamic-island"></div>
       <div class="status-bar">
         <span id="clock">9:41</span>
         <div class="status-icons">
-          <!-- Signal & Battery icons -->
-          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor">
+          <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor" aria-hidden="true">
             <rect x="0" y="7" width="3" height="4" rx="1"/>
             <rect x="4.3" y="5" width="3" height="6" rx="1"/>
             <rect x="8.6" y="2.5" width="3" height="8.5" rx="1"/>
             <rect x="13" y="0" width="3" height="11" rx="1"/>
           </svg>
-          <svg width="22" height="11" viewBox="0 0 22 11" fill="none">
+          <svg width="22" height="11" viewBox="0 0 22 11" fill="none" aria-hidden="true">
             <rect x="0.5" y="0.5" width="18" height="10" rx="2.5" stroke="currentColor" stroke-opacity="0.4"/>
             <rect x="2" y="2" width="15" height="7" rx="1.5" fill="currentColor"/>
             <path d="M20 3.5V7.5C20.8 7.2 21.3 6.4 21.3 5.5C21.3 4.6 20.8 3.8 20 3.5Z" fill="currentColor" fill-opacity="0.5"/>
           </svg>
         </div>
       </div>
-      <iframe id="app-frame" src="/buyer" title="App Preview"></iframe>
+
+      <div class="screen-body">
+        <!-- Unified Mobile Onboarding: Role Selection -->
+        <main id="onboarding-view" class="onboarding-view">
+          <div class="brand-bar">
+            <div class="brand-id">
+              <div class="brand-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 20h10"/>
+                  <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+                  <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+                  <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                </svg>
+              </div>
+              <div>
+                <div class="brand-name" data-i18n="brandName">KrishiDirect</div>
+                <div class="brand-sub" data-i18n="brandSub">Farm-to-Shop Ecosystem</div>
+              </div>
+            </div>
+
+            <div class="lang-toggle" role="radiogroup" aria-label="Language">
+              <button type="button" class="lang-btn" id="lang-bn" onclick="setLang('bn')">বাংলা</button>
+              <button type="button" class="lang-btn active" id="lang-en" onclick="setLang('en')">EN</button>
+            </div>
+          </div>
+
+          <div class="hero">
+            <div class="hero-pill" data-i18n="welcomePill">Welcome</div>
+            <h1 class="hero-title" data-i18n="heroTitle">What would you like to sign up as?</h1>
+            <p class="hero-sub" data-i18n="heroSub">Choose your role to open your tailored mobile experience.</p>
+          </div>
+
+          <div class="role-list">
+            <button type="button" class="role-card" data-role="farmer" onclick="selectRole('farmer')">
+              <div class="role-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M7 20h10"/>
+                  <path d="M10 20c5.5-2.5.8-6.4 3-10"/>
+                  <path d="M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8z"/>
+                  <path d="M14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>
+                </svg>
+              </div>
+              <div class="role-content">
+                <div class="role-header">
+                  <span class="role-title" data-i18n="farmerTitle">Farmer</span>
+                  <span class="role-badge" data-i18n="farmerBadge">KrishiDirect</span>
+                </div>
+                <p class="role-desc" data-i18n="farmerDesc">List harvests by voice, accept shop orders &amp; track earnings.</p>
+              </div>
+              <div class="role-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </div>
+            </button>
+
+            <button type="button" class="role-card" data-role="buyer" onclick="selectRole('buyer')">
+              <div class="role-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"/>
+                  <path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/>
+                  <path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"/>
+                  <path d="M2 7h20"/>
+                  <path d="M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7"/>
+                </svg>
+              </div>
+              <div class="role-content">
+                <div class="role-header">
+                  <span class="role-title" data-i18n="buyerTitle">Buyer / Shop</span>
+                  <span class="role-badge" data-i18n="buyerBadge">FasalSathi</span>
+                </div>
+                <p class="role-desc" data-i18n="buyerDesc">Source produce directly from farmers &amp; manage orders.</p>
+              </div>
+              <div class="role-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </div>
+            </button>
+
+            <button type="button" class="role-card" data-role="rider" onclick="selectRole('rider')">
+              <div class="role-icon" aria-hidden="true">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+                  <path d="M15 18H9"/>
+                  <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+                  <circle cx="17" cy="18" r="2"/>
+                  <circle cx="7" cy="18" r="2"/>
+                </svg>
+              </div>
+              <div class="role-content">
+                <div class="role-header">
+                  <span class="role-title" data-i18n="riderTitle">Delivery Rider</span>
+                  <span class="role-badge" data-i18n="riderBadge">FasalSathi</span>
+                </div>
+                <p class="role-desc" data-i18n="riderDesc">Pick up farm crates, follow delivery routes &amp; track trips.</p>
+              </div>
+              <div class="role-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m9 18 6-6-6-6"/>
+                </svg>
+              </div>
+            </button>
+          </div>
+
+          <div class="onboarding-footer" data-i18n="footerNote">
+            Voice-first &amp; bilingual mobile experience
+          </div>
+        </main>
+
+        <!-- Corresponding App View -->
+        <div id="app-view" class="app-view" aria-hidden="true">
+          <div id="app-loading" class="app-loading">
+            <div class="spinner"></div>
+            <span id="loading-label">Opening app...</span>
+          </div>
+          <iframe id="app-frame" title="Mobile App"></iframe>
+        </div>
+      </div>
     </div>
   </div>
 
+  <div id="switch-role-bar" class="switch-role-bar">
+    <button type="button" class="switch-role-btn" onclick="resetRole()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="m15 18-6-6 6-6"/>
+      </svg>
+      <span id="switch-role-label" data-i18n="switchRole">Switch role</span>
+    </button>
+  </div>
+
   <script>
-    // Define exact brand colors for each app here
     const APP_THEMES = {
+      onboarding: {
+        bgTop: '#183d2b',
+        bgBottom: '#081710',
+        accent: '#1D4C35',
+        accentGlow: 'rgba(29, 76, 53, 0.35)',
+        statusBg: '#F6F7F2',
+        statusText: '#1A2B12'
+      },
       buyer: {
         bgTop: '#0d3157',
         bgBottom: '#041426',
@@ -196,8 +658,60 @@
       }
     };
 
-    function applyTheme(app) {
-      const theme = APP_THEMES[app];
+    const COPY = {
+      en: {
+        brandName: 'KrishiDirect',
+        brandSub: 'Farm-to-Shop Ecosystem',
+        welcomePill: 'Welcome',
+        heroTitle: 'What would you like to sign up as?',
+        heroSub: 'Choose your role to open your tailored mobile experience.',
+        farmerTitle: 'Farmer',
+        farmerBadge: 'KrishiDirect',
+        farmerDesc: 'List harvests by voice, accept shop orders & track earnings.',
+        buyerTitle: 'Buyer / Shop',
+        buyerBadge: 'FasalSathi',
+        buyerDesc: 'Source produce directly from farmers & manage orders.',
+        riderTitle: 'Delivery Rider',
+        riderBadge: 'FasalSathi',
+        riderDesc: 'Pick up farm crates, follow delivery routes & track trips.',
+        footerNote: 'Voice-first & bilingual mobile experience',
+        switchRole: 'Switch role',
+        opening: {
+          farmer: 'Opening Farmer app...',
+          buyer: 'Opening Buyer app...',
+          rider: 'Opening Rider app...'
+        }
+      },
+      bn: {
+        brandName: 'কৃষিডিরেক্ট',
+        brandSub: 'খামার থেকে দোকান',
+        welcomePill: 'স্বাগতম',
+        heroTitle: 'আপনি কোন হিসেবে সাইন আপ করতে চান?',
+        heroSub: 'আপনার জন্য নির্ধারিত মোবাইল অ্যাপটি চালু করতে ভূমিকা বেছে নিন।',
+        farmerTitle: 'কৃষক',
+        farmerBadge: 'কৃষিডিরেক্ট',
+        farmerDesc: 'ভয়েসে ফসল যোগ করুন, দোকানের অর্ডার নিন ও আয় দেখুন।',
+        buyerTitle: 'ক্রেতা / দোকান',
+        buyerBadge: 'ফসলসাথী',
+        buyerDesc: 'সরাসরি কৃষকের কাছ থেকে কিনুন ও অর্ডার পরিচালনা করুন।',
+        riderTitle: 'ডেলিভারি চালক',
+        riderBadge: 'ফসলসাথী',
+        riderDesc: 'খামার থেকে পণ্য নিন, রুট দেখুন ও প্রতি ট্রিপে আয় করুন।',
+        footerNote: 'ভয়েস-ফার্স্ট ও দ্বিভাষিক মোবাইল অভিজ্ঞতা',
+        switchRole: 'ভূমিকা পরিবর্তন করুন',
+        opening: {
+          farmer: 'কৃষক অ্যাপ চালু হচ্ছে...',
+          buyer: 'ক্রেতা অ্যাপ চালু হচ্ছে...',
+          rider: 'চালক অ্যাপ চালু হচ্ছে...'
+        }
+      }
+    };
+
+    let currentLang = 'en';
+    let loadingTimeout = null;
+
+    function applyTheme(key) {
+      const theme = APP_THEMES[key] || APP_THEMES.onboarding;
       const root = document.documentElement.style;
       root.setProperty('--bg-top', theme.bgTop);
       root.setProperty('--bg-bottom', theme.bgBottom);
@@ -207,19 +721,78 @@
       root.setProperty('--status-text', theme.statusText);
     }
 
-    function switchApp(app) {
-      applyTheme(app);
-      const frame = document.getElementById('app-frame');
-      frame.src = '/' + app;
-      document.getElementById('btn-buyer').classList.toggle('active', app === 'buyer');
-      document.getElementById('btn-farmer').classList.toggle('active', app === 'farmer');
-      document.getElementById('btn-rider').classList.toggle('active', app === 'rider');
+    function setLang(lang) {
+      currentLang = lang;
+      document.getElementById('lang-bn').classList.toggle('active', lang === 'bn');
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+
+      const dict = COPY[lang];
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const key = el.getAttribute('data-i18n');
+        if (dict[key]) {
+          el.textContent = dict[key];
+        }
+      });
     }
 
-    // Optional: Auto-detect top header background color from the loaded Expo app
+    function selectRole(role) {
+      applyTheme(role);
+
+      const onboarding = document.getElementById('onboarding-view');
+      const appView = document.getElementById('app-view');
+      const loading = document.getElementById('app-loading');
+      const loadingLabel = document.getElementById('loading-label');
+      const frame = document.getElementById('app-frame');
+      const switchBar = document.getElementById('switch-role-bar');
+
+      loadingLabel.textContent = COPY[currentLang].opening[role] || 'Opening app...';
+      loading.classList.add('visible');
+
+      onboarding.classList.add('hidden');
+      appView.classList.add('active');
+      appView.setAttribute('aria-hidden', 'false');
+      switchBar.classList.add('visible');
+
+      frame.src = '/' + role;
+
+      clearTimeout(loadingTimeout);
+      loadingTimeout = setTimeout(() => {
+        loading.classList.remove('visible');
+      }, 2500);
+    }
+
+    function resetRole() {
+      applyTheme('onboarding');
+
+      const onboarding = document.getElementById('onboarding-view');
+      const appView = document.getElementById('app-view');
+      const loading = document.getElementById('app-loading');
+      const frame = document.getElementById('app-frame');
+      const switchBar = document.getElementById('switch-role-bar');
+
+      clearTimeout(loadingTimeout);
+      loading.classList.remove('visible');
+
+      appView.classList.remove('active');
+      appView.setAttribute('aria-hidden', 'true');
+      onboarding.classList.remove('hidden');
+      switchBar.classList.remove('visible');
+
+      setTimeout(() => {
+        if (!appView.classList.contains('active')) {
+          frame.src = 'about:blank';
+        }
+      }, 320);
+    }
+
     document.getElementById('app-frame').addEventListener('load', () => {
+      const loading = document.getElementById('app-loading');
+      clearTimeout(loadingTimeout);
+      loading.classList.remove('visible');
+
       try {
         const frameDoc = document.getElementById('app-frame').contentDocument;
+        if (!frameDoc || frameDoc.location.href === 'about:blank') return;
         const bodyBg = getComputedStyle(frameDoc.body).backgroundColor;
         if (bodyBg && bodyBg !== 'rgba(0, 0, 0, 0)' && bodyBg !== 'transparent') {
           document.documentElement.style.setProperty('--status-bg', bodyBg);
@@ -241,8 +814,9 @@
     updateClock();
     setInterval(updateClock, 30000);
 
-    // Initialize default theme
-    applyTheme('buyer');
+    // Initialize onboarding theme & language
+    applyTheme('onboarding');
+    setLang('en');
   </script>
 </body>
 </html>
