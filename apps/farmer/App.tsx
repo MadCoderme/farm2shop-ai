@@ -27,7 +27,7 @@ import { VoiceRegistrationScreen } from './src/screens/VoiceRegistrationScreen';
 
 export default function App() {
   const [lang, setLang] = useState<Language>('bn');
-  const [view, setView] = useState<FarmerView>('home');
+  const [view, setView] = useState<FarmerView>('register');
   const [ordersTab, setOrdersTab] = useState<OrdersSubTab>('new');
 
   const [customFarmerName, setCustomFarmerName] = useState<string | null>(null);

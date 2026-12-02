@@ -11,6 +11,7 @@ import {
   RiderTripStage,
 } from '@krishi/shared';
 import { RiderBottomNav } from './src/components/RiderBottomNav';
+import { RiderAuthScreen } from './src/screens/RiderAuthScreen';
 import { RiderEarningsScreen } from './src/screens/RiderEarningsScreen';
 import { RiderHomeScreen } from './src/screens/RiderHomeScreen';
 import { RiderTripScreen } from './src/screens/RiderTripScreen';
@@ -23,6 +24,7 @@ const NEXT_STAGE: Record<RiderTripStage, RiderTripStage> = {
 };
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [lang, setLang] = useState<Language>('bn');
   const [tab, setTab] = useState<RiderTab>('trips');
   const [trips, setTrips] = useState<RiderTrip[]>(INITIAL_RIDER_TRIPS);
@@ -87,6 +89,19 @@ export default function App() {
       speak(t.route.speechDelivered);
     }
   };
+
+  if (!isAuthenticated) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="dark-content" />
+        <RiderAuthScreen
+          lang={lang}
+          onChangeLang={handleChangeLang}
+          onAuthenticated={() => setIsAuthenticated(true)}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>

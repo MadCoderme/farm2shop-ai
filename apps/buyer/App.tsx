@@ -13,12 +13,14 @@ import {
   Language,
 } from '@krishi/shared';
 import { BuyerBottomNav } from './src/components/BuyerBottomNav';
+import { BuyerAuthScreen } from './src/screens/BuyerAuthScreen';
 import { BuyerHomeScreen } from './src/screens/BuyerHomeScreen';
 import { BuyerInsightsScreen } from './src/screens/BuyerInsightsScreen';
 import { BuyerOrdersScreen } from './src/screens/BuyerOrdersScreen';
 import { BuyerStoreScreen } from './src/screens/BuyerStoreScreen';
 
 export default function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [lang, setLang] = useState<Language>('bn');
   const [buyerTab, setBuyerTab] = useState<BuyerTab>('home');
   const [buyerOrderFlow, setBuyerOrderFlow] = useState<BuyerOrderFlow>('list');
@@ -138,6 +140,19 @@ export default function App() {
       speak(b.voiceDemo);
     }, 900);
   };
+
+  if (!isAuthenticated) {
+    return (
+      <SafeAreaView style={styles.safeArea}>
+        <StatusBar barStyle="dark-content" />
+        <BuyerAuthScreen
+          lang={lang}
+          onChangeLang={handleChangeLang}
+          onAuthenticated={() => setIsAuthenticated(true)}
+        />
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.safeArea}>
