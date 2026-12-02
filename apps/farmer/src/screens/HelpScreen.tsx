@@ -291,11 +291,9 @@ const styles = StyleSheet.create({
   },
   youSaidCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 18,
-    padding: 16,
+    borderRadius: 22,
+    padding: 18,
     gap: 4,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
   youSaidLabel: {
@@ -310,11 +308,9 @@ const styles = StyleSheet.create({
   },
   replyCard: {
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 22,
+    padding: 18,
     gap: 8,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   replyHeader: {
     flexDirection: 'row',
@@ -351,14 +347,13 @@ const styles = StyleSheet.create({
   },
   humanBtn: {
     backgroundColor: COLORS.surface,
-    height: 50,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    height: 52,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    ...cardShadow,
   },
   humanBtnText: {
     color: COLORS.primaryDark,
@@ -379,18 +374,16 @@ const styles = StyleSheet.create({
   },
   faqChip: {
     backgroundColor: COLORS.surface,
-    borderRadius: 14,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 16,
+    paddingHorizontal: 16,
+    paddingVertical: 13,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
+    ...cardShadow,
   },
   faqChipSelected: {
     backgroundColor: COLORS.primaryDark,
-    borderColor: COLORS.primaryDark,
   },
   faqChipText: {
     fontSize: 14,

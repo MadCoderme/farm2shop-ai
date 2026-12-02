@@ -315,10 +315,9 @@ const styles = StyleSheet.create({
     height: 38,
     borderRadius: 19,
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     alignItems: 'center',
     justifyContent: 'center',
+    ...cardShadow,
   },
   centerIllustration: {
     alignItems: 'center',
@@ -332,8 +331,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: COLORS.primaryBorder,
   },
   stepsBar: {
     flexDirection: 'row',
@@ -366,11 +363,9 @@ const styles = StyleSheet.create({
   },
   promptCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 22,
+    borderRadius: 24,
     padding: 18,
     gap: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
   promptHeader: {
@@ -436,12 +431,9 @@ const styles = StyleSheet.create({
     height: 96,
     borderRadius: 48,
     backgroundColor: COLORS.primarySoft,
-    borderWidth: 1.5,
-    borderColor: COLORS.primaryBorder,
   },
   micPulseRingActive: {
     backgroundColor: '#CFE3CB',
-    borderColor: COLORS.primary,
   },
   micCircle: {
     width: 78,

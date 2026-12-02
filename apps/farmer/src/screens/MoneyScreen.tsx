@@ -358,11 +358,9 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 24,
+    padding: 18,
     gap: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
   sectionHeading: {
@@ -416,11 +414,9 @@ const styles = StyleSheet.create({
   },
   peachCard: {
     backgroundColor: COLORS.peachBg,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 24,
+    padding: 18,
     gap: 8,
-    borderWidth: 1,
-    borderColor: COLORS.peachBorder,
   },
   peachTitleRow: {
     flexDirection: 'row',
@@ -457,12 +453,10 @@ const styles = StyleSheet.create({
   },
   disputeBtn: {
     backgroundColor: COLORS.primarySoft,
-    height: 50,
-    borderRadius: 16,
+    height: 52,
+    borderRadius: 18,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   disputeText: {
     fontSize: 15,

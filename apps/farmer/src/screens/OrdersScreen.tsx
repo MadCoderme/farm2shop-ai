@@ -182,20 +182,18 @@ export function OrdersScreen({
             </TouchableOpacity>
 
             <View style={styles.detailCard}>
-              <View style={styles.newOrderTopRow}>
+              <Image
+                source={PRODUCT_IMAGES.tomato}
+                style={styles.heroCropImg}
+                resizeMode="cover"
+              />
+
+              <View style={styles.newOrderCropRow}>
                 <View style={styles.newOrderCropCol}>
                   <Text style={styles.newOrderCrop}>{nCopy.cropName}</Text>
                   <Text style={styles.newOrderWeight}>{nCopy.weight}</Text>
-                  <Text style={styles.newOrderRate}>{nCopy.ratePerKg}</Text>
                 </View>
-
-                <View style={styles.newOrderImgWrap}>
-                  <Image
-                    source={PRODUCT_IMAGES.tomato}
-                    style={styles.newOrderImg}
-                    resizeMode="cover"
-                  />
-                </View>
+                <Text style={styles.newOrderRate}>{nCopy.ratePerKg}</Text>
               </View>
 
               <View style={styles.payoutHighlightBar}>
@@ -318,24 +316,18 @@ export function OrdersScreen({
             </TouchableOpacity>
 
             <View style={styles.detailCard}>
-              <View style={styles.prepareTopRow}>
-                <View style={styles.prepareTextCol}>
-                  <Text style={styles.prepareTitle}>
-                    {pCopy.crateSummaryTitle}
-                  </Text>
-                  <Text style={styles.prepareSub}>{pCopy.crateSummarySub}</Text>
-                </View>
+              <Image
+                source={PRODUCT_IMAGES.tomato}
+                style={styles.prepareHeroImg}
+                resizeMode="cover"
+              />
 
-                <View style={styles.prepareImgWrap}>
-                  <Image
-                    source={PRODUCT_IMAGES.tomato}
-                    style={styles.newOrderImg}
-                    resizeMode="cover"
-                  />
-                </View>
+              <View style={styles.prepareTextCol}>
+                <Text style={styles.prepareTitle}>
+                  {pCopy.crateSummaryTitle}
+                </Text>
+                <Text style={styles.prepareSub}>{pCopy.crateSummarySub}</Text>
               </View>
-
-              <View style={styles.divider} />
 
               <View style={styles.prepareChecks}>
                 <View style={styles.checkRow}>
@@ -469,7 +461,7 @@ export function OrdersScreen({
           </View>
         )}
 
-        {/* All Orders List (preserved from previous design) */}
+        {/* All Orders List (large crop banners, clean borderless styling) */}
         {activeTab === 'all' &&
           (orders.length === 0 ? (
             <View style={styles.emptyCard}>
@@ -488,27 +480,21 @@ export function OrdersScreen({
               const kgText = formatFarmerNumber(order.kg, lang);
 
               return (
-                <View
-                  key={order.id}
-                  style={[
-                    styles.orderCard,
-                    isAccepted && styles.orderCardAccepted,
-                  ]}
-                >
-                  <View style={styles.orderTop}>
-                    <View style={styles.productPhotoWrap}>
-                      <Image
-                        source={PRODUCT_IMAGES[order.productId]}
-                        style={styles.productPhoto}
-                        resizeMode="cover"
-                      />
-                      <View style={styles.orderNumBadge}>
-                        <Text style={styles.orderNumText}>
-                          {formatFarmerNumber(index + 1, lang)}
-                        </Text>
-                      </View>
+                <View key={order.id} style={styles.orderCard}>
+                  <View style={styles.orderBannerWrap}>
+                    <Image
+                      source={PRODUCT_IMAGES[order.productId]}
+                      style={styles.orderBannerImg}
+                      resizeMode="cover"
+                    />
+                    <View style={styles.orderNumBadge}>
+                      <Text style={styles.orderNumText}>
+                        {formatFarmerNumber(index + 1, lang)}
+                      </Text>
                     </View>
+                  </View>
 
+                  <View style={styles.orderTop}>
                     <View style={styles.orderInfoCol}>
                       <Text style={styles.cropTitle}>
                         {localized.crop} • {kgText} {t.kgUnit}
@@ -650,7 +636,7 @@ const styles = StyleSheet.create({
   filterBar: {
     flexDirection: 'row',
     backgroundColor: COLORS.surfaceMuted,
-    borderRadius: 14,
+    borderRadius: 16,
     padding: 4,
     gap: 4,
   },
@@ -658,7 +644,7 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 9,
     paddingHorizontal: 4,
-    borderRadius: 11,
+    borderRadius: 12,
     alignItems: 'center',
   },
   filterTabActive: {
@@ -685,11 +671,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 10,
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 16,
+    borderRadius: 18,
     paddingHorizontal: 16,
-    paddingVertical: 13,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    paddingVertical: 14,
   },
   audioPillText: {
     fontSize: 15,
@@ -699,22 +683,27 @@ const styles = StyleSheet.create({
 
   detailCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 18,
+    borderRadius: 26,
+    padding: 16,
     gap: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
-  newOrderTopRow: {
+  heroCropImg: {
+    width: '100%',
+    height: 176,
+    borderRadius: 20,
+    backgroundColor: COLORS.surfaceWarm,
+  },
+  newOrderCropRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-end',
     justifyContent: 'space-between',
-    gap: 14,
+    gap: 12,
+    paddingHorizontal: 2,
   },
   newOrderCropCol: {
     flex: 1,
-    gap: 3,
+    gap: 2,
   },
   newOrderCrop: {
     fontSize: 15,
@@ -728,22 +717,10 @@ const styles = StyleSheet.create({
     letterSpacing: -0.5,
   },
   newOrderRate: {
-    fontSize: 14,
-    fontWeight: '700',
+    fontSize: 15,
+    fontWeight: '800',
     color: COLORS.textMuted,
-  },
-  newOrderImgWrap: {
-    width: 102,
-    height: 78,
-    borderRadius: 16,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-    backgroundColor: COLORS.surfaceWarm,
-  },
-  newOrderImg: {
-    width: '100%',
-    height: '100%',
+    paddingBottom: 4,
   },
   payoutHighlightBar: {
     flexDirection: 'row',
@@ -752,7 +729,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primarySoft,
     borderRadius: 16,
     paddingHorizontal: 16,
-    paddingVertical: 13,
+    paddingVertical: 14,
   },
   payoutHighlightLabel: {
     fontSize: 15,
@@ -766,6 +743,7 @@ const styles = StyleSheet.create({
   },
   infoList: {
     gap: 14,
+    paddingHorizontal: 2,
   },
   infoRow: {
     flexDirection: 'row',
@@ -801,7 +779,7 @@ const styles = StyleSheet.create({
   acceptPrimaryBtn: {
     flex: 1.5,
     height: 54,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: COLORS.primaryDark,
     flexDirection: 'row',
     alignItems: 'center',
@@ -816,10 +794,8 @@ const styles = StyleSheet.create({
   declineSoftBtn: {
     flex: 1,
     height: 54,
-    borderRadius: 16,
+    borderRadius: 18,
     backgroundColor: COLORS.primarySoft,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -830,11 +806,9 @@ const styles = StyleSheet.create({
   },
   statusNoticeCard: {
     backgroundColor: COLORS.primaryTint,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     gap: 12,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   statusNoticeRow: {
     flexDirection: 'row',
@@ -849,12 +823,11 @@ const styles = StyleSheet.create({
   },
   declinedCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
-    padding: 16,
+    borderRadius: 22,
+    padding: 18,
     gap: 8,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     alignItems: 'center',
+    ...cardShadow,
   },
   declinedTitle: {
     fontSize: 16,
@@ -875,7 +848,7 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.primarySoft,
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 12,
+    borderRadius: 14,
   },
   undoOutlineText: {
     fontSize: 14,
@@ -885,13 +858,11 @@ const styles = StyleSheet.create({
 
   vanBanner: {
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   vanTextCol: {
     gap: 2,
@@ -914,15 +885,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  prepareTopRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
+  prepareHeroImg: {
+    width: '100%',
+    height: 164,
+    borderRadius: 20,
+    backgroundColor: COLORS.surfaceWarm,
   },
   prepareTextCol: {
-    flex: 1,
     gap: 3,
+    paddingHorizontal: 2,
   },
   prepareTitle: {
     fontSize: 22,
@@ -934,30 +905,19 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     color: COLORS.textSecondary,
   },
-  prepareImgWrap: {
-    width: 90,
-    height: 68,
-    borderRadius: 14,
-    overflow: 'hidden',
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.border,
-  },
   prepareChecks: {
     gap: 12,
+    backgroundColor: COLORS.bg,
+    borderRadius: 16,
+    padding: 14,
   },
   driverCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 14,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
   driverAvatarLarge: {
@@ -990,13 +950,12 @@ const styles = StyleSheet.create({
   callDriverBtn: {
     backgroundColor: COLORS.surface,
     height: 50,
-    borderRadius: 15,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 16,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: 8,
+    ...cardShadow,
   },
   callDriverText: {
     fontSize: 15,
@@ -1006,11 +965,9 @@ const styles = StyleSheet.create({
 
   handoverOuterCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 14,
-    gap: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 26,
+    padding: 16,
+    gap: 14,
     ...cardShadow,
   },
   driverBanner: {
@@ -1018,7 +975,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 16,
+    borderRadius: 18,
     padding: 12,
   },
   driverAvatar: {
@@ -1046,7 +1003,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     backgroundColor: COLORS.bg,
-    borderRadius: 18,
+    borderRadius: 20,
     padding: 14,
   },
   qrLeftCol: {
@@ -1056,9 +1013,7 @@ const styles = StyleSheet.create({
   qrBox: {
     backgroundColor: COLORS.white,
     padding: 10,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 14,
   },
   qrCaption: {
     fontSize: 11,
@@ -1092,7 +1047,7 @@ const styles = StyleSheet.create({
   },
   checkCard: {
     backgroundColor: COLORS.bg,
-    borderRadius: 16,
+    borderRadius: 18,
     paddingHorizontal: 14,
     paddingVertical: 12,
     gap: 10,
@@ -1111,7 +1066,7 @@ const styles = StyleSheet.create({
   handoverBtn: {
     backgroundColor: COLORS.primaryDark,
     height: 52,
-    borderRadius: 15,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1127,12 +1082,10 @@ const styles = StyleSheet.create({
   },
   viewMoneyBtn: {
     backgroundColor: COLORS.primarySoft,
-    height: 46,
-    borderRadius: 14,
+    height: 48,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   viewMoneyText: {
     color: COLORS.primaryDark,
@@ -1148,13 +1101,12 @@ const styles = StyleSheet.create({
 
   emptyCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
+    borderRadius: 26,
     padding: 32,
     alignItems: 'center',
     gap: 10,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     marginTop: 12,
+    ...cardShadow,
   },
   emptyTitle: {
     fontSize: 18,
@@ -1169,58 +1121,52 @@ const styles = StyleSheet.create({
   },
   orderCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 18,
-    gap: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    borderRadius: 26,
+    padding: 16,
+    gap: 14,
     ...cardShadow,
   },
-  orderCardAccepted: {
-    borderColor: COLORS.primaryBorder,
-  },
-  orderTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-  },
-  productPhotoWrap: {
-    width: 60,
-    height: 60,
-    borderRadius: 16,
+  orderBannerWrap: {
+    width: '100%',
+    height: 156,
+    borderRadius: 18,
     backgroundColor: COLORS.surfaceWarm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     overflow: 'hidden',
     position: 'relative',
   },
-  productPhoto: {
+  orderBannerImg: {
     width: '100%',
     height: '100%',
   },
   orderNumBadge: {
     position: 'absolute',
-    top: 4,
-    left: 4,
-    width: 20,
-    height: 20,
-    borderRadius: 10,
+    top: 10,
+    left: 10,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     backgroundColor: COLORS.primaryDark,
     alignItems: 'center',
     justifyContent: 'center',
   },
   orderNumText: {
     color: COLORS.white,
-    fontSize: 11,
+    fontSize: 13,
     fontWeight: '800',
+  },
+  orderTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 2,
   },
   orderInfoCol: {
     flex: 1,
-    gap: 4,
+    gap: 3,
   },
   cropTitle: {
-    fontSize: 18,
-    fontWeight: '800',
+    fontSize: 19,
+    fontWeight: '900',
     color: COLORS.text,
     letterSpacing: -0.3,
   },
@@ -1233,9 +1179,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: COLORS.primaryTint,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
+    backgroundColor: COLORS.primarySoft,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -1243,17 +1187,18 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.bg,
+    borderRadius: 16,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
   },
   payoutLabel: {
     fontSize: 14,
-    fontWeight: '600',
+    fontWeight: '700',
     color: COLORS.textMuted,
   },
   payoutText: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: '900',
     color: COLORS.primary,
     letterSpacing: -0.4,
@@ -1265,10 +1210,8 @@ const styles = StyleSheet.create({
   skipBtn: {
     flex: 1,
     height: 50,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: COLORS.dangerSoft,
-    borderWidth: 1,
-    borderColor: COLORS.dangerBorder,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -1282,7 +1225,7 @@ const styles = StyleSheet.create({
   acceptBtn: {
     flex: 1.6,
     height: 50,
-    borderRadius: 14,
+    borderRadius: 16,
     backgroundColor: COLORS.primaryMid,
     flexDirection: 'row',
     alignItems: 'center',

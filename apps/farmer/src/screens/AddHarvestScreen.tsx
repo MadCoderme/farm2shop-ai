@@ -103,34 +103,30 @@ export function AddHarvestScreen({
           </View>
         </TouchableOpacity>
 
-        {/* White Crop Preview & Photo Card */}
+        {/* White Crop Preview & Large Hero Photo Card */}
         <View style={styles.previewCard}>
-          <View style={styles.previewTop}>
-            <View style={styles.imageFrame}>
-              <Image
-                source={PRODUCT_IMAGES[draft.productId]}
-                style={styles.cropImage}
-                resizeMode="cover"
-              />
-            </View>
+          <View style={styles.imageFrame}>
+            <Image
+              source={PRODUCT_IMAGES[draft.productId]}
+              style={styles.cropImage}
+              resizeMode="cover"
+            />
 
             <TouchableOpacity
-              activeOpacity={0.82}
+              activeOpacity={0.84}
               style={[styles.photoBtn, hasPhoto && styles.photoBtnDone]}
               onPress={handleTogglePhoto}
             >
               {hasPhoto ? (
-                <Check color={COLORS.primaryDark} size={18} strokeWidth={2.4} />
+                <Check color={COLORS.primaryDark} size={16} strokeWidth={2.5} />
               ) : (
-                <Camera color={COLORS.primaryDark} size={18} strokeWidth={2.2} />
+                <Camera color={COLORS.primaryDark} size={16} strokeWidth={2.2} />
               )}
               <Text style={styles.photoBtnText}>
                 {hasPhoto ? copy.photoAdded : copy.addPhoto}
               </Text>
             </TouchableOpacity>
           </View>
-
-          <View style={styles.divider} />
 
           <View style={styles.detailsRow}>
             <View style={styles.detailCol}>
@@ -185,10 +181,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: COLORS.primarySoft,
-    borderRadius: 20,
+    borderRadius: 22,
     padding: 16,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
   },
   speakerBadge: {
     width: 38,
@@ -214,63 +208,50 @@ const styles = StyleSheet.create({
   },
   previewCard: {
     backgroundColor: COLORS.surface,
-    borderRadius: 24,
-    padding: 18,
+    borderRadius: 26,
+    padding: 16,
     gap: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     ...cardShadow,
   },
-  previewTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-  },
   imageFrame: {
-    flex: 1,
-    height: 112,
-    borderRadius: 18,
+    width: '100%',
+    height: 200,
+    borderRadius: 20,
     overflow: 'hidden',
     backgroundColor: COLORS.surfaceWarm,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    position: 'relative',
   },
   cropImage: {
     width: '100%',
     height: '100%',
   },
   photoBtn: {
+    position: 'absolute',
+    top: 12,
+    right: 12,
     backgroundColor: COLORS.primarySoft,
     borderRadius: 16,
-    paddingHorizontal: 14,
-    paddingVertical: 14,
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
     gap: 6,
-    borderWidth: 1,
-    borderColor: COLORS.primaryBorder,
-    minWidth: 96,
+    ...cardShadow,
   },
   photoBtnDone: {
     backgroundColor: '#D6EAD2',
-    borderColor: COLORS.primary,
   },
   photoBtnText: {
     fontSize: 13,
     fontWeight: '800',
     color: COLORS.primaryDark,
-    textAlign: 'center',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: COLORS.border,
   },
   detailsRow: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     gap: 12,
+    paddingHorizontal: 4,
   },
   detailCol: {
     flex: 1,
@@ -280,7 +261,7 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   detailPrimary: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '900',
     color: COLORS.text,
   },
@@ -291,10 +272,8 @@ const styles = StyleSheet.create({
   },
   retryBtn: {
     backgroundColor: COLORS.surface,
-    height: 50,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: COLORS.border,
+    height: 52,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -309,7 +288,7 @@ const styles = StyleSheet.create({
   confirmBtn: {
     backgroundColor: COLORS.primaryDark,
     height: 54,
-    borderRadius: 16,
+    borderRadius: 18,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',

@@ -194,7 +194,6 @@ export default function App() {
           <HomeScreen
             lang={lang}
             farmerName={farmerName}
-            orders={orders}
             featuredOrderStatus={featuredOrderStatus}
             orderPrepared={orderPrepared}
             handoverDone={handoverDone}
