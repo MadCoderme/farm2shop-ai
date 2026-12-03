@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Ankur &amp; Ankur</title>
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <style>
     :root {
       /* Default onboarding backdrop (calm deep botanical green) */
@@ -416,20 +417,13 @@
       to { transform: rotate(360deg); }
     }
 
-    /* Subtle desktop-only helper link below the phone to switch role */
+    /* Subtle desktop-only helper bar below the phone */
     .switch-role-bar {
-      height: 28px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.3s ease;
-    }
-
-    .switch-role-bar.visible {
-      opacity: 1;
-      pointer-events: auto;
+      gap: 10px;
     }
 
     .switch-role-btn {
@@ -445,12 +439,21 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      transition: background 0.2s ease, color 0.2s ease;
+      transition: background 0.2s ease, color 0.2s ease, opacity 0.2s ease;
     }
 
-    .switch-role-btn:hover {
+    .switch-role-btn:hover:not(:disabled) {
       background: rgba(255, 255, 255, 0.14);
       color: #ffffff;
+    }
+
+    .switch-role-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .switch-role-btn.hidden {
+      display: none;
     }
 
     /* Fullscreen on actual mobile devices */
@@ -611,11 +614,19 @@
   </div>
 
   <div id="switch-role-bar" class="switch-role-bar">
-    <button type="button" class="switch-role-btn" onclick="resetRole()">
+    <button type="button" id="switch-role-btn" class="switch-role-btn hidden" onclick="resetRole()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="m15 18-6-6 6-6"/>
       </svg>
       <span id="switch-role-label" data-i18n="switchRole">Switch role</span>
+    </button>
+    <button type="button" id="export-png-btn" class="switch-role-btn" onclick="exportFramePng()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+      <span id="export-png-label" data-i18n="exportPng">Export PNG</span>
     </button>
   </div>
 
@@ -673,6 +684,8 @@
         riderDesc: 'Pick up farm crates, follow delivery routes & track trips.',
         footerNote: 'Voice-first & bilingual mobile experience',
         switchRole: 'Switch role',
+        exportPng: 'Export PNG',
+        exportingPng: 'Exporting...',
         opening: {
           farmer: 'Opening Farmer app...',
           buyer: 'Opening Buyer app...',
@@ -696,6 +709,8 @@
         riderDesc: 'খামার থেকে পণ্য নিন, রুট দেখুন ও প্রতি ট্রিপে আয় করুন।',
         footerNote: 'ভয়েস-ফার্স্ট ও দ্বিভাষিক মোবাইল অভিজ্ঞতা',
         switchRole: 'ভূমিকা পরিবর্তন করুন',
+        exportPng: 'PNG ডাউনলোড',
+        exportingPng: 'তৈরি হচ্ছে...',
         opening: {
           farmer: 'কৃষক অ্যাপ চালু হচ্ছে...',
           buyer: 'ক্রেতা অ্যাপ চালু হচ্ছে...',
@@ -705,6 +720,7 @@
     };
 
     let currentLang = 'bn';
+    let currentRole = null;
     let loadingTimeout = null;
 
     function applyTheme(key) {
@@ -733,6 +749,7 @@
     }
 
     function selectRole(role) {
+      currentRole = role;
       applyTheme(role);
 
       const onboarding = document.getElementById('onboarding-view');
@@ -740,7 +757,7 @@
       const loading = document.getElementById('app-loading');
       const loadingLabel = document.getElementById('loading-label');
       const frame = document.getElementById('app-frame');
-      const switchBar = document.getElementById('switch-role-bar');
+      const switchBtn = document.getElementById('switch-role-btn');
 
       loadingLabel.textContent = COPY[currentLang].opening[role] || 'Opening app...';
       loading.classList.add('visible');
@@ -748,7 +765,7 @@
       onboarding.classList.add('hidden');
       appView.classList.add('active');
       appView.setAttribute('aria-hidden', 'false');
-      switchBar.classList.add('visible');
+      switchBtn.classList.remove('hidden');
 
       frame.src = '/' + role;
 
@@ -759,13 +776,14 @@
     }
 
     function resetRole() {
+      currentRole = null;
       applyTheme('onboarding');
 
       const onboarding = document.getElementById('onboarding-view');
       const appView = document.getElementById('app-view');
       const loading = document.getElementById('app-loading');
       const frame = document.getElementById('app-frame');
-      const switchBar = document.getElementById('switch-role-bar');
+      const switchBtn = document.getElementById('switch-role-btn');
 
       clearTimeout(loadingTimeout);
       loading.classList.remove('visible');
@@ -773,13 +791,92 @@
       appView.classList.remove('active');
       appView.setAttribute('aria-hidden', 'true');
       onboarding.classList.remove('hidden');
-      switchBar.classList.remove('visible');
+      switchBtn.classList.add('hidden');
 
       setTimeout(() => {
         if (!appView.classList.contains('active')) {
           frame.src = 'about:blank';
         }
       }, 320);
+    }
+
+    async function exportFramePng() {
+      if (typeof html2canvas !== 'function') {
+        alert('PNG exporter is still loading. Please try again in a moment.');
+        return;
+      }
+
+      const btn = document.getElementById('export-png-btn');
+      const label = document.getElementById('export-png-label');
+      const phoneEl = document.querySelector('.phone-frame');
+      const screenEl = document.querySelector('.screen');
+      const appView = document.getElementById('app-view');
+      const frame = document.getElementById('app-frame');
+
+      btn.disabled = true;
+      label.textContent = COPY[currentLang].exportingPng;
+
+      try {
+        const scale = 2;
+        const phoneRect = phoneEl.getBoundingClientRect();
+        const phoneCanvas = await html2canvas(phoneEl, {
+          scale,
+          backgroundColor: null,
+          useCORS: true,
+          logging: false
+        });
+
+        // Composite same-origin iframe contents into the phone screen
+        if (appView.classList.contains('active')) {
+          try {
+            const frameDoc = frame.contentDocument;
+            if (frameDoc && frameDoc.body && frameDoc.location.href !== 'about:blank') {
+              const frameRect = frame.getBoundingClientRect();
+              const screenRect = screenEl.getBoundingClientRect();
+              const iframeCanvas = await html2canvas(frameDoc.body, {
+                scale,
+                width: Math.round(frameRect.width),
+                height: Math.round(frameRect.height),
+                windowWidth: Math.round(frameRect.width),
+                windowHeight: Math.round(frameRect.height),
+                useCORS: true,
+                logging: false
+              });
+
+              const ctx = phoneCanvas.getContext('2d');
+              const sx = (screenRect.left - phoneRect.left) * scale;
+              const sy = (screenRect.top - phoneRect.top) * scale;
+              const sw = screenRect.width * scale;
+              const sh = screenRect.height * scale;
+              const radius = parseFloat(getComputedStyle(screenEl).borderRadius) * scale;
+
+              ctx.save();
+              ctx.beginPath();
+              if (typeof ctx.roundRect === 'function') {
+                ctx.roundRect(sx, sy, sw, sh, radius);
+              } else {
+                ctx.rect(sx, sy, sw, sh);
+              }
+              ctx.clip();
+
+              const fx = (frameRect.left - phoneRect.left) * scale;
+              const fy = (frameRect.top - phoneRect.top) * scale;
+              ctx.drawImage(iframeCanvas, fx, fy, frameRect.width * scale, frameRect.height * scale);
+              ctx.restore();
+            }
+          } catch (err) {
+            // Cross-origin or unloaded iframe fallback
+          }
+        }
+
+        const link = document.createElement('a');
+        link.download = 'ankur-' + (currentRole || 'onboarding') + '.png';
+        link.href = phoneCanvas.toDataURL('image/png');
+        link.click();
+      } finally {
+        btn.disabled = false;
+        label.textContent = COPY[currentLang].exportPng;
+      }
     }
 
     document.getElementById('app-frame').addEventListener('load', () => {
