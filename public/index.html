@@ -830,42 +830,80 @@
         if (appView.classList.contains('active')) {
           try {
             const frameDoc = frame.contentDocument;
-            if (frameDoc && frameDoc.body && frameDoc.location.href !== 'about:blank') {
-              const frameRect = frame.getBoundingClientRect();
-              const screenRect = screenEl.getBoundingClientRect();
-              const iframeCanvas = await html2canvas(frameDoc.body, {
-                scale,
-                width: Math.round(frameRect.width),
-                height: Math.round(frameRect.height),
-                windowWidth: Math.round(frameRect.width),
-                windowHeight: Math.round(frameRect.height),
-                useCORS: true,
-                logging: false
-              });
-
-              const ctx = phoneCanvas.getContext('2d');
-              const sx = (screenRect.left - phoneRect.left) * scale;
-              const sy = (screenRect.top - phoneRect.top) * scale;
-              const sw = screenRect.width * scale;
-              const sh = screenRect.height * scale;
-              const radius = parseFloat(getComputedStyle(screenEl).borderRadius) * scale;
-
-              ctx.save();
-              ctx.beginPath();
-              if (typeof ctx.roundRect === 'function') {
-                ctx.roundRect(sx, sy, sw, sh, radius);
-              } else {
-                ctx.rect(sx, sy, sw, sh);
-              }
-              ctx.clip();
-
-              const fx = (frameRect.left - phoneRect.left) * scale;
-              const fy = (frameRect.top - phoneRect.top) * scale;
-              ctx.drawImage(iframeCanvas, fx, fy, frameRect.width * scale, frameRect.height * scale);
-              ctx.restore();
+            if (!frameDoc || !frameDoc.documentElement || frameDoc.location.href === 'about:blank') {
+              throw new Error('App iframe is not loaded yet.');
             }
+
+            const frameRect = frame.getBoundingClientRect();
+            const screenRect = screenEl.getBoundingClientRect();
+            const targetW = Math.round(frameRect.width);
+            const targetH = Math.round(frameRect.height);
+
+            const captureOpts = {
+              scale,
+              x: 0,
+              y: 0,
+              scrollX: 0,
+              scrollY: 0,
+              width: targetW,
+              height: targetH,
+              windowWidth: targetW,
+              windowHeight: targetH,
+              backgroundColor: null,
+              useCORS: true,
+              logging: false,
+              onclone: (clonedDoc) => {
+                // Serialize CSSOM rules (used by react-native-web) into the cloned document
+                let cssText = '';
+                Array.from(frameDoc.styleSheets || []).forEach((sheet) => {
+                  try {
+                    if (sheet.cssRules) {
+                      cssText += Array.from(sheet.cssRules).map((r) => r.cssText).join('\n') + '\n';
+                    }
+                  } catch (e) {
+                    // Ignore cross-origin stylesheets
+                  }
+                });
+                if (cssText) {
+                  const styleEl = clonedDoc.createElement('style');
+                  styleEl.setAttribute('data-cloned-cssom', 'true');
+                  styleEl.textContent = cssText;
+                  clonedDoc.head.appendChild(styleEl);
+                }
+              }
+            };
+
+            let iframeCanvas;
+            try {
+              iframeCanvas = await html2canvas(frameDoc.documentElement, captureOpts);
+            } catch (primaryErr) {
+              console.warn('Primary documentElement capture failed, retrying root/body:', primaryErr);
+              const fallbackEl = frameDoc.getElementById('root') || frameDoc.body;
+              iframeCanvas = await html2canvas(fallbackEl, captureOpts);
+            }
+
+            const ctx = phoneCanvas.getContext('2d');
+            const sx = (screenRect.left - phoneRect.left) * scale;
+            const sy = (screenRect.top - phoneRect.top) * scale;
+            const sw = screenRect.width * scale;
+            const sh = screenRect.height * scale;
+            const radius = parseFloat(getComputedStyle(screenEl).borderRadius) * scale;
+
+            ctx.save();
+            ctx.beginPath();
+            if (typeof ctx.roundRect === 'function') {
+              ctx.roundRect(sx, sy, sw, sh, radius);
+            } else {
+              ctx.rect(sx, sy, sw, sh);
+            }
+            ctx.clip();
+
+            const fx = (frameRect.left - phoneRect.left) * scale;
+            const fy = (frameRect.top - phoneRect.top) * scale;
+            ctx.drawImage(iframeCanvas, fx, fy, frameRect.width * scale, frameRect.height * scale);
+            ctx.restore();
           } catch (err) {
-            // Cross-origin or unloaded iframe fallback
+            console.error('Failed to capture app iframe for PNG export:', err);
           }
         }
 
