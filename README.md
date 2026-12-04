@@ -1,0 +1,65 @@
+# Ankur
+
+A bilingual (**Bengali-first** `bn` + **English** `en`) farm-to-shop mobile ecosystem built with **Expo**, **React Native**, **React Native Web**, and **Turborepo**. All three role-specific apps share a common design & data package and are presented through a unified mobile onboarding interface.
+
+---
+
+## Apps Overview
+
+### 1. Farmer App (`apps/farmer`)
+A voice-first portal designed for farmers with minimal typing/reading friction (`#1D4C35` botanical green on `#F6F7F2`).
+- **Voice Onboarding (`VoiceRegistrationScreen`)**: Voice-guided name registration, automatic live GPS location detection (`useLiveLocation`), and one-tap current-SIM mobile confirmation.
+- **Home & Harvests (`HomeScreen`, `AddHarvestScreen`)**: Highlights pending shop orders, voice/photo harvest listing, daily tasks, and market rates.
+- **Orders, Earnings & Help (`OrdersScreen`, `MoneyScreen`, `HelpScreen`)**: Accept/decline orders, prepare crates for pickup, track payouts, and ask the voice assistant for help (`expo-speech`).
+
+### 2. Buyer / Shop App (`apps/buyer`)
+A wholesale produce sourcing & order management app for shop owners (`#08233F` navy on `#F5F6FA`).
+- **Store Onboarding (`BuyerAuthScreen`)**: Shop & owner sign-in with automatic live GPS store location tracking, default current-SIM selector, and OTP verification.
+- **Overview & Store (`BuyerHomeScreen`, `BuyerStoreScreen`)**: Daily spend KPIs, active order summaries, and quick actions (buy again, find farmers, invoices).
+- **Orders & Fulfillment (`BuyerOrdersScreen`, `BuyerFulfillmentViews`)**: Create produce requests, review farmer matches, track live delivery ETA, and confirm receipt.
+- **Insights (`BuyerInsightsScreen`)**: Weekly spend and on-time delivery analytics.
+
+### 3. Delivery Rider App (`apps/rider`)
+A logistics & route-tracking app for pickup and delivery drivers (`#133C3B` teal on `#F4F7F7`).
+- **Rider Onboarding (`RiderAuthScreen`)**: Rider & vehicle sign-in with automatic live route GPS tracking, default current-SIM selector, and OTP verification.
+- **Trips & Route (`RiderHomeScreen`, `RiderTripScreen`)**: Assigned pickup/delivery queue and step-by-step trip stage progression (`assigned` → `picked_up` → `in_transit` → `delivered`) with optional audio guidance.
+- **Earnings (`RiderEarningsScreen`)**: Daily trip count and payout summary.
+
+---
+
+## Interface & Unified Entry Point
+
+- **Unified Mobile Web Wrapper ([public/index.html](file:///home/madcoderme/Projects/farm2shop-ai/public/index.html))**:
+  - Defaults to **Bengali (`bn`)** with an instant `বাংলা | EN` toggle.
+  - Presents a single unified mobile app experience (iPhone-style frame on desktop, fullscreen `100dvh` on mobile) that asks visitors which role they want to sign up as (**Farmer**, **Buyer / Shop**, or **Delivery Rider**) and loads the corresponding Expo Web app (`/farmer`, `/buyer`, `/rider`).
+  - Includes an **Export PNG** (`PNG ডাউনলোড`) button powered by `html2canvas` with CSSOM style serialization to capture the mobile frame and active app view.
+- **Shared Package ([packages/shared](file:///home/madcoderme/Projects/farm2shop-ai/packages/shared))**:
+  - Role-specific theme palettes (`COLORS`, `BUYER_COLORS`, `RIDER_COLORS`), bilingual dictionaries (`bn` / `en`), `LanguageToggle`, `FloatingAiButton`, `useLiveLocation`, and mock domain data.
+
+---
+
+## Use of AI Tools
+
+- **Autonomous End-to-End AI Agents**: In the app, AI agents can perform the whole procedure on behalf of the user when instructed—from voice-guided registration and harvest listing to sourcing requests, order tracking, and status updates.
+- **Voice-First Farmer Workflow**: Uses `expo-speech` and simulated voice-capture flows in `VoiceRegistrationScreen`, `AddHarvestScreen`, and `HelpScreen` so farmers can register, list harvests, and hear order instructions hands-free in Bengali or English.
+- **Floating AI Assistant (`FloatingAiButton`)**: A role-aware AI assistant in the Buyer app that surfaces quick actions—creating a new produce request, tracking active deliveries, and reading store performance insights aloud.
+- **AI Supplier Mix (`BuyerOrdersScreen`)**: Generates multi-farmer sourcing recommendations (`BUYER_FARMER_MATCHES`) balancing best match, lowest price, and nearest farmers based on requested quantity, quality grade, and budget.
+- **AI-Assisted Engineering**: The frontend was built with the help of **Antigravity**, following the Expo/React Native monorepo conventions in [AGENTS.md](file:///home/madcoderme/Projects/farm2shop-ai/AGENTS.md).
+
+---
+
+## Commands
+
+```bash
+# Start individual apps
+npm run farmer       # or npm run farmer:web
+npm run buyer        # or npm run buyer:web
+npm run rider        # or npm run rider:web
+
+# Build all apps (used by vercel.json -> deploy/)
+npm run build
+
+# Lint & typecheck across all workspaces
+npm run lint
+npm run typecheck
+```
