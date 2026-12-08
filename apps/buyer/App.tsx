@@ -8,9 +8,12 @@ import {
   BuyerOrder,
   BuyerOrderFlow,
   BuyerTab,
+  createBuyerOrder,
+  fetchBuyerOrders,
   FloatingAiButton,
   INITIAL_BUYER_ORDERS,
   Language,
+  markBuyerOrderDelivered,
 } from '@krishi/shared';
 import { BuyerBottomNav } from './src/components/BuyerBottomNav';
 import { BuyerAuthScreen } from './src/screens/BuyerAuthScreen';
@@ -36,7 +39,15 @@ export default function App() {
   const activeOrderCount = buyerOrders.filter((o) => o.status === 'active').length;
 
   useEffect(() => {
+    let active = true;
+    fetchBuyerOrders().then((rows) => {
+      if (active && rows.length > 0) {
+        setBuyerOrders(rows);
+        setSelectedOrderId(rows[0].id);
+      }
+    });
     return () => {
+      active = false;
       if (voiceTimerRef.current) {
         clearTimeout(voiceTimerRef.current);
       }
@@ -109,6 +120,7 @@ export default function App() {
     setBuyerOrders((prev) => [newOrder, ...prev]);
     setSelectedOrderId(newOrder.id);
     setBuyerOrderFlow('list');
+    void createBuyerOrder(newOrder);
   };
 
   const handleMarkDelivered = (orderId: string) => {
@@ -120,6 +132,7 @@ export default function App() {
       )
     );
     setBuyerOrderFlow('list');
+    void markBuyerOrderDelivered(orderId);
   };
 
   const handleVoicePress = () => {

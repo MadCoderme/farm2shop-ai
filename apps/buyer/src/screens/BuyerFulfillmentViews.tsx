@@ -12,7 +12,6 @@ import {
   Camera,
   Check,
   Heart,
-  MapPin,
   Minus,
   Package,
   PhoneCall,
@@ -33,6 +32,7 @@ import {
   formatNumber,
   Language,
   PRODUCT_IMAGES,
+  RouteMapCard,
   SUPPORT_PHONE,
 } from '@krishi/shared';
 
@@ -44,36 +44,27 @@ type TrackViewProps = {
 
 export function BuyerTrackView({ lang, order, onChangeFlow }: TrackViewProps) {
   const oT = BUYER_TRANSLATIONS[lang].orders;
+  const progress =
+    order.stage === 'delivered'
+      ? 0.9
+      : order.stage === 'on_the_way'
+        ? 0.65
+        : 0.3;
 
   return (
     <>
-      {/* Visual Route Map Card matching Seller 05 */}
-      <View style={styles.mapCard}>
-        <Text style={styles.mapTag}>{oT.routeMapLabel}</Text>
-
-        <View style={styles.routeLine}>
-          <View style={styles.pinBox}>
-            <MapPin color={BUYER_COLORS.navy} size={16} strokeWidth={2.3} />
-            <Text style={styles.pinText}>{oT.boguraLabel}</Text>
-          </View>
-
-          <View style={styles.dashedTrack}>
-            <View style={styles.dashSegment} />
-            <View style={styles.waypointDot}>
-              <Text style={styles.waypointNum}>1</Text>
-            </View>
-            <View style={styles.dashSegment} />
-            <View style={styles.movingTruck}>
-              <Truck color={BUYER_COLORS.white} size={15} strokeWidth={2.3} />
-            </View>
-            <View style={styles.dashSegment} />
-          </View>
-
-          <View style={styles.pinBoxDark}>
-            <MapPin color={BUYER_COLORS.white} size={16} strokeWidth={2.3} />
-          </View>
-        </View>
-      </View>
+      {/* Mapbox-powered Route Map Card */}
+      <RouteMapCard
+        lang={lang}
+        badgeLabel={oT.routeMapLabel}
+        originLabel={oT.boguraLabel}
+        destinationLabel={lang === 'bn' ? 'দোকান' : 'Store'}
+        distanceLabel={oT.mins(order.etaMins || 18)}
+        accentColor={BUYER_COLORS.navy}
+        softColor={BUYER_COLORS.surfaceTint}
+        borderColor={BUYER_COLORS.border}
+        progress={progress}
+      />
 
       {/* Dark Primary (#08233F) ETA Hero Card */}
       <View style={styles.etaCard}>

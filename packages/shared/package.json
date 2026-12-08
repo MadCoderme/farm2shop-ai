@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "lucide-react-native": "^1.84.0"
   },
   "peerDependencies": {

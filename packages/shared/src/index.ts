@@ -8,4 +8,8 @@ export * from './i18n/buyerTranslations';
 export * from './i18n/riderTranslations';
 export * from './components/LanguageToggle';
 export * from './components/FloatingAiButton';
+export * from './components/RouteMapCard';
+export * from './components/AiMatchMapCard';
 export * from './hooks/useLiveLocation';
+export * from './services/supabase';
+export * from './services/orderService';

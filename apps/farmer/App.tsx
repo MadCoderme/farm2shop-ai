@@ -3,12 +3,15 @@ import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-nativ
 import * as Speech from 'expo-speech';
 import {
   COLORS,
+  createHarvestListing,
+  fetchFarmerOrders,
   INITIAL_ORDERS,
   Language,
   Order,
   OrderStatus,
   Screen,
   TRANSLATIONS,
+  updateFarmerOrderStatus,
 } from '@krishi/shared';
 import { BottomNav } from './src/components/BottomNav';
 import {
@@ -53,7 +56,12 @@ export default function App() {
     (featuredOrderStatus === 'pending' ? 1 : 0);
 
   useEffect(() => {
+    let active = true;
+    fetchFarmerOrders().then((rows) => {
+      if (active) setOrders(rows);
+    });
     return () => {
+      active = false;
       if (voiceTimerRef.current) {
         clearTimeout(voiceTimerRef.current);
       }
@@ -105,6 +113,7 @@ export default function App() {
 
   const handleConfirmHarvest = (harvest: ListedHarvest) => {
     setListedHarvests((prev) => [harvest, ...prev]);
+    void createHarvestListing(harvest);
     const kgStr = formatFarmerNumber(harvest.kg, lang);
     const cropStr = lang === 'bn' ? harvest.cropBn : harvest.crop;
     speak(fCopy.addHarvest.confirmedSpeech(kgStr, cropStr));
@@ -139,6 +148,7 @@ export default function App() {
 
   const updateOrder = (id: string, status: OrderStatus) => {
     setOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status } : o)));
+    void updateFarmerOrderStatus(id, status);
     if (status === 'accepted') {
       speak(t.voice.orderConfirmed);
     } else if (status === 'rejected') {

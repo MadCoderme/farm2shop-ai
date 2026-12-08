@@ -3,10 +3,8 @@ import { Linking, ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'r
 import {
   CheckCircle2,
   Circle,
-  MapPin,
   PhoneCall,
   QrCode,
-  Truck,
 } from 'lucide-react-native';
 import {
   buyerCardShadow,
@@ -16,7 +14,9 @@ import {
   RIDER_COLORS,
   RIDER_TRANSLATIONS,
   RiderTrip,
+  RouteMapCard,
   SUPPORT_PHONE,
+  useLiveLocation,
 } from '@krishi/shared';
 import { RiderHeader } from '../components/RiderHeader';
 
@@ -40,6 +40,7 @@ export function RiderTripScreen({
   onAdvanceStage,
 }: RiderTripScreenProps) {
   const r = RIDER_TRANSLATIONS[lang].route;
+  const location = useLiveLocation('rider', lang);
 
   const stepDone = {
     s1: trip.stage !== 'assigned',
@@ -56,6 +57,15 @@ export function RiderTripScreen({
         : trip.stage === 'in_transit'
           ? r.ctaInTransit
           : r.ctaDelivered;
+
+  const progress =
+    trip.stage === 'delivered'
+      ? 0.9
+      : trip.stage === 'in_transit'
+        ? 0.65
+        : trip.stage === 'picked_up'
+          ? 0.4
+          : 0.2;
 
   return (
     <View style={styles.screen}>
@@ -78,38 +88,25 @@ export function RiderTripScreen({
         contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
       >
-        {/* Visual Farmer -> Rider -> Buyer Route Card */}
-        <View style={styles.mapCard}>
-          <View style={styles.routeLine}>
-            <View style={styles.pinBox}>
-              <MapPin color={RIDER_COLORS.teal} size={16} strokeWidth={2.3} />
-              <Text style={styles.pinText}>{r.farmLabel}</Text>
-            </View>
-
-            <View style={styles.trackLine}>
-              <View style={styles.dash} />
-              <View style={styles.truckDot}>
-                <Truck color={RIDER_COLORS.white} size={15} strokeWidth={2.3} />
-              </View>
-              <View style={styles.dash} />
-            </View>
-
-            <View style={styles.pinBoxDark}>
-              <MapPin color={RIDER_COLORS.white} size={16} strokeWidth={2.3} />
-              <Text style={styles.pinTextLight}>{r.storeLabel}</Text>
-            </View>
-          </View>
-
-          <View style={styles.routeInfoRow}>
-            <Text style={styles.routeInfoText}>
-              {lang === 'bn' ? trip.farmerNameBn : trip.farmerName} →{' '}
-              {lang === 'bn' ? trip.buyerNameBn : trip.buyerName}
-            </Text>
-            <Text style={styles.routeDistance}>
-              {formatNumber(trip.distanceKm)} {lang === 'bn' ? 'কিমি' : 'km'}
-            </Text>
-          </View>
-        </View>
+        {/* Mapbox-powered Farmer -> Rider -> Buyer Route Card + Street Directions */}
+        <RouteMapCard
+          lang={lang}
+          badgeLabel={
+            lang === 'bn'
+              ? `${trip.farmerNameBn} → ${trip.buyerNameBn}`
+              : `${trip.farmerName} → ${trip.buyerName}`
+          }
+          originLabel={r.farmLabel}
+          destinationLabel={r.storeLabel}
+          distanceLabel={`${formatNumber(trip.distanceKm)} ${lang === 'bn' ? 'কিমি' : 'km'}`}
+          accentColor={RIDER_COLORS.teal}
+          softColor={RIDER_COLORS.surfaceTint}
+          borderColor={RIDER_COLORS.border}
+          riderCoords={location.coords}
+          progress={progress}
+          showDirections={trip.stage !== 'delivered'}
+          onSpeakDirection={onSpeak}
+        />
 
         {/* QR Crate Verification Strip */}
         <View style={styles.qrCard}>

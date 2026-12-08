@@ -2,6 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Platform, SafeAreaView, StatusBar, StyleSheet, View } from 'react-native';
 import * as Speech from 'expo-speech';
 import {
+  advanceRiderTripStage,
+  fetchRiderTrips,
   INITIAL_RIDER_TRIPS,
   Language,
   RIDER_COLORS,
@@ -36,7 +38,15 @@ export default function App() {
   const pendingCount = trips.filter((item) => item.stage !== 'delivered').length;
 
   useEffect(() => {
+    let active = true;
+    fetchRiderTrips().then((rows) => {
+      if (active && rows.length > 0) {
+        setTrips(rows);
+        setSelectedTripId(rows[0].id);
+      }
+    });
     return () => {
+      active = false;
       Speech.stop();
     };
   }, []);
@@ -80,6 +90,7 @@ export default function App() {
     setTrips((prev) =>
       prev.map((item) => (item.id === tripId ? { ...item, stage: next } : item))
     );
+    void advanceRiderTripStage(tripId, next);
 
     if (next === 'picked_up') {
       speak(t.route.speechPickedUp);

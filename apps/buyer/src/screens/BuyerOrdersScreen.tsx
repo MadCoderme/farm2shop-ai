@@ -21,6 +21,7 @@ import {
   Truck,
 } from 'lucide-react-native';
 import {
+  AiMatchMapCard,
   BUYER_COLORS,
   BUYER_DELIVERY_SLOTS,
   BUYER_FARMER_MATCHES,
@@ -492,6 +493,8 @@ export function BuyerOrdersScreen({
               </View>
               <Text style={styles.matchBannerSub}>{oT.matchBannerSub}</Text>
             </View>
+
+            <AiMatchMapCard lang={lang} farmers={sortedMatches} />
 
             {sortedMatches.map((farmer) => (
               <TouchableOpacity
